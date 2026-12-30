@@ -145,14 +145,22 @@
     animation: check-drop 0.75s ease-out;
   }
 
-  /* Honey oak bookcase */
+  /* Cherry bookcase: change these to change the wood */
   .bookcase {
+    --wood-top: #c97d5d;
+    --wood-light: #b9694a;
+    --wood: #a45439;
+    --wood-low: #8f452d;
+    --wood-edge: #7a3a22;
+    --wood-line: #692f1b;
+    --wood-back: #ad6044;
+    --wood-shadow: 60, 22, 8;
     --side: 9px;
     padding: 0 var(--side);
     background:
       repeating-linear-gradient(90deg, transparent 0 7px, rgba(60, 35, 10, 0.05) 7px 8px, transparent 8px 19px, rgba(60, 35, 10, 0.04) 19px 20px),
-      linear-gradient(90deg, #8f6637, #cda26a 4px, #b98b52 var(--side), #b98b52 calc(100% - var(--side)), #cda26a calc(100% - 4px), #8f6637);
-    box-shadow: 0 8px 20px rgba(70, 45, 15, 0.28);
+      linear-gradient(90deg, var(--wood-edge), var(--wood-light) 4px, var(--wood) var(--side), var(--wood) calc(100% - var(--side)), var(--wood-light) calc(100% - 4px), var(--wood-edge));
+    box-shadow: 0 8px 20px rgba(var(--wood-shadow), 0.28);
   }
 
   .bookcase-ledge,
@@ -163,27 +171,27 @@
 
   .bookcase-ledge {
     border-radius: 4px 4px 0 0;
-    background: linear-gradient(180deg, #dcb57f, #cda26a 7px, #80582c 8px, #cda26a 10px, #b98b52);
-    box-shadow: 0 3px 5px rgba(70, 45, 15, 0.3);
+    background: linear-gradient(180deg, var(--wood-top), var(--wood-light) 7px, var(--wood-line) 8px, var(--wood-light) 10px, var(--wood));
+    box-shadow: 0 3px 5px rgba(var(--wood-shadow), 0.3);
   }
 
   .bookcase-base {
     border-radius: 0 0 3px 3px;
-    background: linear-gradient(180deg, #cda26a, #80582c 3px, #cda26a 5px, #a2763f);
+    background: linear-gradient(180deg, var(--wood-light), var(--wood-line) 3px, var(--wood-light) 5px, var(--wood-low));
   }
 
   .bookcase-row {
     padding: 15px 3px 0;
     background:
-      linear-gradient(180deg, rgba(70, 45, 15, 0.55), rgba(70, 45, 15, 0.12) 20px, transparent),
-      linear-gradient(90deg, rgba(70, 45, 15, 0.38), transparent 8px, transparent calc(100% - 8px), rgba(70, 45, 15, 0.38)),
-      #c49a63;
+      linear-gradient(180deg, rgba(var(--wood-shadow), 0.55), rgba(var(--wood-shadow), 0.12) 20px, transparent),
+      linear-gradient(90deg, rgba(var(--wood-shadow), 0.38), transparent 8px, transparent calc(100% - 8px), rgba(var(--wood-shadow), 0.38)),
+      var(--wood-back);
   }
 
   .bookcase-board {
     height: 10px;
-    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(60, 35, 10, 0.05) 2px 3px, transparent 3px 5px, rgba(60, 35, 10, 0.04) 5px 6px), linear-gradient(180deg, #dcb57f, #a2763f);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(60, 35, 10, 0.05) 2px 3px, transparent 3px 5px, rgba(60, 35, 10, 0.04) 5px 6px), linear-gradient(180deg, var(--wood-top), var(--wood-low));
+    box-shadow: inset 0 3px 3px -1px rgba(0, 0, 0, 0.35);
   }
 
   @media (min-width: 640px) {
@@ -198,6 +206,51 @@
     .bookcase-board {
       height: 13px;
     }
+  }
+
+  /* Straight-on view of a rounded spine: shading alone gives the curve */
+  .book-spine {
+    border: 1px solid rgba(11, 31, 58, 0.35);
+    border-radius: 4px 4px 1px 1px;
+    background-clip: padding-box;
+    box-shadow: 0 0 5px rgba(40, 22, 5, 0.55);
+  }
+
+  .book-spine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 3px, transparent calc(100% - 5px), rgba(0, 0, 0, 0.3)),
+      linear-gradient(90deg, rgba(5, 12, 28, 0.62), rgba(5, 12, 28, 0.26) 13%, rgba(5, 12, 28, 0.04) 30%, rgba(255, 255, 255, 0.26) 42%, rgba(255, 255, 255, 0.12) 52%, rgba(5, 12, 28, 0.05) 68%, rgba(5, 12, 28, 0.3) 88%, rgba(5, 12, 28, 0.66));
+  }
+
+  /* Wider books: keep the shading near the edges so the covers stay bright */
+  @media (min-width: 640px) {
+    .book-spine::after {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 3px, transparent calc(100% - 5px), rgba(0, 0, 0, 0.25)),
+        linear-gradient(90deg, rgba(5, 12, 28, 0.5), rgba(5, 12, 28, 0.16) 5px, rgba(5, 12, 28, 0.04) 13px, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0.1) 50%, transparent calc(100% - 20px), rgba(5, 12, 28, 0.18) calc(100% - 6px), rgba(5, 12, 28, 0.52));
+    }
+  }
+
+  .spine-ridge {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 35%, rgba(0, 0, 0, 0.12) 65%, rgba(0, 0, 0, 0.42));
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  .spine-ridge::before {
+    content: '';
+    position: absolute;
+    inset: 2.5px 0 auto;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.75;
   }
 
   .kehot-logo {

@@ -178,7 +178,7 @@ function calcProgress(volume: Volume, learned: LearnedMap): number {
 // ── Spine lettering ───────────────────────────────────────────────────────────
 
 function SpineLine() {
-  return <div style={{ width: '68%', height: 1, background: 'currentColor', opacity: 0.45, flexShrink: 0 }} />;
+  return <div className="spine-ridge" />;
 }
 
 function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }) {
@@ -230,7 +230,7 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
     <button
       onClick={handleClick}
       title={`חלק ${hebNum} — ${fillPct}%`}
-      className={`group relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 transition-opacity duration-200 ${dimmed ? 'opacity-20' : 'opacity-100'}`}
+      className={`group relative block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 transition-opacity duration-200 ${dimmed ? 'opacity-20' : 'opacity-100'}`}
       style={{ width: '100%' }}
     >
       <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#0B1F3A] text-white text-[10px] font-medium px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none whitespace-nowrap z-20">
@@ -238,8 +238,8 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
       </div>
 
       <div
-        className="relative overflow-hidden w-full transition-transform duration-200 group-hover:scale-[1.04] group-hover:-translate-y-1.5"
-        style={{ height: BOOK_HEIGHT, background: EMPTY_BG, backgroundClip: 'padding-box', borderRadius: '2px 2px 0 0', border: '1px solid rgba(11,31,58,0.13)', boxShadow: '2px 0 6px rgba(0,0,0,0.1), -1px 0 3px rgba(0,0,0,0.05)' }}
+        className="book-spine relative overflow-hidden w-full transition-transform duration-200 group-hover:scale-[1.04] group-hover:-translate-y-1.5"
+        style={{ height: BOOK_HEIGHT, backgroundColor: EMPTY_BG }}
       >
         {/* Fill rising from bottom */}
         <div className="absolute bottom-0 left-0 right-0 transition-all duration-700"
@@ -257,7 +257,6 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
           <SpineContent hebNum={hebNum} sefarim={sefarim} />
         </div>
       </div>
-      <div style={{ width: '100%', height: 5, background: '#06121e', opacity: 0.85, borderRadius: '0 0 1px 1px' }} />
     </button>
     <HapticTap onTap={handleClick} />
     </div>
