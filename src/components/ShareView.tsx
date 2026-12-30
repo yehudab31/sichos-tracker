@@ -40,7 +40,7 @@ export default function ShareView({ userId }: Props) {
       <header className="bg-white border-b border-[#ddd4c0] sticky top-0 z-50 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
+            <img src={logo} alt="" className="h-9 sm:h-10 w-auto flex-shrink-0" />
             <div>
               <span className="text-[#1c1610] font-semibold text-lg tracking-tight">Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase ml-0.5">Shared Progress</span>

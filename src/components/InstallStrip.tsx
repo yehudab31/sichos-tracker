@@ -1,19 +1,13 @@
 import { useState } from 'react';
 import { Smartphone, X } from 'lucide-react';
 
-const DISMISSED_KEY = 'sichos-install-dismissed';
-
-/** Phones only: the header has no room there. Computers get a header button. */
+/**
+ * Phones only: the header has no room there. Computers get a header button.
+ * Hiding it lasts until the page is reloaded.
+ */
 export default function InstallStrip({ onInstall }: { onInstall: () => void }) {
-  const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISSED_KEY) === '1'; } catch { return false; }
-  });
+  const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
-
-  function dismiss() {
-    setDismissed(true);
-    try { localStorage.setItem(DISMISSED_KEY, '1'); } catch { /* storage unavailable */ }
-  }
 
   return (
     <div className="sm:hidden flex items-center bg-[#0B1F3A] text-white">
@@ -22,7 +16,7 @@ export default function InstallStrip({ onInstall }: { onInstall: () => void }) {
         <span className="flex-1">Add to your home screen</span>
         <span className="flex-shrink-0 rounded-lg bg-white px-3 py-1.5 font-medium text-[#0B1F3A]">Use as app</span>
       </button>
-      <button onClick={dismiss} aria-label="Hide" className="flex-shrink-0 p-3 text-white/70 hover:text-white">
+      <button onClick={() => setDismissed(true)} aria-label="Hide" className="flex-shrink-0 p-3 text-white/70 hover:text-white">
         <X size={18} />
       </button>
     </div>

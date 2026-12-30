@@ -42,9 +42,9 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
           {/* Logo — clicking returns to shelf */}
           <button
             onClick={() => onViewChange('shelf')}
-            className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity"
           >
-            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
+            <img src={logo} alt="" className="h-9 sm:h-10 w-auto flex-shrink-0" />
             <div className="text-left">
               <span className="text-[#1c1610] font-semibold text-lg tracking-tight block leading-tight">Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase leading-tight">Likkutei Sichos</span>

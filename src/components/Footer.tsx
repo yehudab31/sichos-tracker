@@ -6,7 +6,7 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
+            <img src={logo} alt="" className="h-9 sm:h-10 w-auto flex-shrink-0" />
             <span className="font-semibold text-white/90 tracking-tight">Sichos Tracker</span>
           </div>
 
