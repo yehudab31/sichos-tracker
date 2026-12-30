@@ -145,16 +145,16 @@
     animation: check-drop 0.75s ease-out;
   }
 
-  /* Cherry bookcase: change these to change the wood */
+  /* Honey oak bookcase: change these to change the wood */
   .bookcase {
-    --wood-top: #c97d5d;
-    --wood-light: #b9694a;
-    --wood: #a45439;
-    --wood-low: #8f452d;
-    --wood-edge: #7a3a22;
-    --wood-line: #692f1b;
-    --wood-back: #ad6044;
-    --wood-shadow: 60, 22, 8;
+    --wood-top: #dcb57f;
+    --wood-light: #cda26a;
+    --wood: #b98b52;
+    --wood-low: #a2763f;
+    --wood-edge: #8f6637;
+    --wood-line: #80582c;
+    --wood-back: #c49a63;
+    --wood-shadow: 70, 45, 15;
     --side: 9px;
     padding: 0 var(--side);
     background:
