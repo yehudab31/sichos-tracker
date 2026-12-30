@@ -129,7 +129,6 @@ function SpineContent({ book }: { book: Book }) {
       <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
         <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
           לקוטי שיחות
-          {book.subtitle && <span className="block">{book.subtitle}</span>}
         </span>
       </div>
       <SpineLine />
@@ -146,7 +145,7 @@ function SpineContent({ book }: { book: Book }) {
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" className={`text-[min(7.5px,2vw)] ${book.subtitle ? 'lg:text-[10px]' : ''}`} style={{ fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
+        <span dir="rtl" className={`text-[min(7.5px,2vw)] ${book.isParsha ? 'lg:text-[10px]' : ''}`} style={{ fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
           {book.details.join('\n')}
         </span>
       </div>
@@ -242,7 +241,7 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
             <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{book.name}</h2>
-            {book.subtitle && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-serif">{book.details.join(' · ')}</p>}
+            {book.isParsha && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-serif">{book.details.join(' · ')}</p>}
             <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{done} / {total} pages · {percent}% complete</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">

@@ -10,8 +10,7 @@ export interface Book {
   name: string;
   /** Large lettering on the spine, one entry per parsha */
   spine: string[];
-  /** Small lines at the top, under the name of the set */
-  subtitle?: string;
+  isParsha: boolean;
   /** Small lines under the large lettering: the volume's Chumashim or the parsha's special days */
   details: string[];
   entries: { sicha: Sicha; volId: number }[];
@@ -35,6 +34,7 @@ function volumeBook(volume: Volume): Book {
     key: String(volume.id),
     name: `חלק ${num}`,
     spine: [`חלק ${num}`],
+    isParsha: false,
     details: SEFER_ORDER.filter((s) => found.has(s)),
     entries: volume.sichos.map((sicha) => ({ sicha, volId: volume.id })),
   };
@@ -50,7 +50,7 @@ export const BOOKS: Record<ShelfView, Book[]> = {
     key: `parsha-${b.name}`,
     name: b.name,
     spine: b.name.split(' - '),
-    subtitle: b.sefer,
+    isParsha: true,
     details: b.specialDays,
     entries: b.sichos.flatMap((id) => allEntries.get(id) ?? []),
   })),
