@@ -153,7 +153,7 @@
     --wood-low: #8a5b2e;
     --wood-edge: #754a22;
     --wood-line: #653d1a;
-    --wood-back: #7a4e28;
+    --wood-back: #8b5d33;
     --wood-shadow: 58, 32, 10;
     --inside-shadow: 38, 20, 6;
     --side: 9px;
@@ -184,8 +184,8 @@
   .bookcase-row {
     padding: 15px 3px 0;
     background:
-      linear-gradient(180deg, rgba(var(--inside-shadow), 0.55), rgba(var(--inside-shadow), 0.12) 20px, transparent),
-      linear-gradient(90deg, rgba(var(--inside-shadow), 0.38), transparent 8px, transparent calc(100% - 8px), rgba(var(--inside-shadow), 0.38)),
+      linear-gradient(180deg, rgba(var(--inside-shadow), 0.36), rgba(var(--inside-shadow), 0.07) 20px, transparent),
+      linear-gradient(90deg, rgba(var(--inside-shadow), 0.24), transparent 8px, transparent calc(100% - 8px), rgba(var(--inside-shadow), 0.24)),
       var(--wood-back);
   }
 
