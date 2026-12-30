@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Bookmark, Star } from 'lucide-react';
 import type { Sicha } from '../data/sampleData';
+import { animateSlime } from '../lib/slimeFill';
 import Tooltip from './Tooltip';
 
 interface Props {
@@ -38,9 +39,11 @@ export default function SichaRow({
 }: Props) {
   // Only animate on a click, not when an already-learned row first appears
   const [bounce, setBounce] = useState(false);
+  const fillRef = useRef<HTMLDivElement>(null);
 
   function handleToggle() {
     setBounce(!isLearned);
+    if (fillRef.current) animateSlime(fillRef.current, !isLearned);
     onToggle(sicha.id);
   }
 
@@ -53,7 +56,7 @@ export default function SichaRow({
       className={`relative isolate flex items-center gap-1.5 px-4 py-3 border-b border-[#f0ebe3] last:border-b-0 transition-colors ${isLearned ? '' : 'hover:bg-[#f7f3ed]'}`}
     >
       {/* Navy shading that spreads across the line from the checkbox */}
-      <div className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
+      <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
       <button
         onClick={handleToggle}

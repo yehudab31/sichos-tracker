@@ -81,35 +81,17 @@
     border-top-color: #0B1F3A;
   }
 
-  /* Ink spreading from the checkbox (right side, rows are RTL): a light wave
-     leads and a slower one follows, together making the full shade. */
+  /* The spread itself is animated in lib/slimeFill.ts */
   .learned-fill {
     position: absolute;
     inset: 0;
     z-index: -1;
+    background: rgba(11, 31, 58, 0.1);
+    clip-path: inset(0 0 0 100%);
   }
 
-  .learned-fill::before,
-  .learned-fill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(11, 31, 58, 0.052);
-    clip-path: ellipse(0 0 at calc(100% - 28px) 50%);
-    transition: clip-path 0.45s ease-in;
-  }
-
-  .learned-fill.is-learned::before,
-  .learned-fill.is-learned::after {
-    clip-path: ellipse(150% 150% at calc(100% - 28px) 50%);
-  }
-
-  .learned-fill.is-learned::before {
-    transition: clip-path 1.5s cubic-bezier(0.35, 0.1, 0.4, 1) 0.2s;
-  }
-
-  .learned-fill.is-learned::after {
-    transition: clip-path 2s cubic-bezier(0.45, 0.05, 0.4, 1) 0.3s;
+  .learned-fill.is-learned {
+    clip-path: none;
   }
 
   .learned-box {
@@ -164,7 +146,7 @@
   }
 
   .kehot-logo {
-    width: min(84%, 31px);
+    width: min(70%, 25px);
     aspect-ratio: 192 / 241;
     flex-shrink: 0;
     background: currentColor;
@@ -199,10 +181,5 @@
   .learned-box.is-bouncing,
   .learned-box.is-bouncing svg {
     animation: none;
-  }
-
-  .learned-fill::before,
-  .learned-fill::after {
-    transition: none !important;
   }
 }
