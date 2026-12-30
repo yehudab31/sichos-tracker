@@ -9,9 +9,10 @@ interface Props {
   user: User | null;
   view: AppView;
   onViewChange: (v: AppView) => void;
+  onLogin: () => void;
 }
 
-export default function Header({ user, view, onViewChange }: Props) {
+export default function Header({ user, view, onViewChange, onLogin }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function handleLogout() {
@@ -49,9 +50,8 @@ export default function Header({ user, view, onViewChange }: Props) {
             </div>
           </button>
 
-          {user ? (
             <nav className="flex items-center gap-2">
-              <span className="hidden lg:block text-xs text-[#4a3f30] truncate max-w-[160px] mr-1">{user.email}</span>
+              {user && <span className="hidden lg:block text-xs text-[#4a3f30] truncate max-w-[160px] mr-1">{user.email}</span>}
 
               {/* Favorites tab */}
               <button
@@ -79,6 +79,7 @@ export default function Header({ user, view, onViewChange }: Props) {
                 <span className="hidden sm:inline">Bookmarks</span>
               </button>
 
+              {user ? (<>
               {/* Share */}
               <button
                 onClick={handleShare}
@@ -101,10 +102,15 @@ export default function Header({ user, view, onViewChange }: Props) {
                 <LogOut size={14} />
                 <span className="hidden sm:inline">Log Out</span>
               </button>
+              </>) : (
+                <button
+                  onClick={onLogin}
+                  className="text-sm font-medium text-white bg-[#0B1F3A] px-3 py-1.5 rounded-lg hover:bg-[#162d4f] transition-colors whitespace-nowrap ml-1"
+                >
+                  Log In
+                </button>
+              )}
             </nav>
-          ) : (
-            <span className="text-sm text-[#4a3f30] hidden md:block">Sign in to start tracking</span>
-          )}
         </div>
       </div>
     </header>

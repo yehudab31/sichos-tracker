@@ -4,9 +4,10 @@ interface Props {
   onImport: () => void;
   onDismiss: () => void;
   loading: boolean;
+  error?: string;
 }
 
-export default function ImportPrompt({ onImport, onDismiss, loading }: Props) {
+export default function ImportPrompt({ onImport, onDismiss, loading, error }: Props) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
       <div className="bg-white border border-[#ddd4c0] rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
@@ -16,8 +17,9 @@ export default function ImportPrompt({ onImport, onDismiss, loading }: Props) {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-[#1c1610]">Import your saved progress into this account?</p>
           <p className="text-xs text-[#4a3f30] mt-0.5">
-            You have locally-saved progress from before you signed in.
+            You marked sichos in this browser before you logged in.
           </p>
+          {error && <p className="text-xs text-red-700 mt-1">{error}</p>}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <button

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Mail, Lock, AlertCircle, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
 
-type Mode = 'login' | 'signup';
+export type AuthMode = 'login' | 'signup';
 
-export default function AuthForm() {
-  const [mode, setMode] = useState<Mode>('login');
+export default function AuthForm({ initialMode = 'login' }: { initialMode?: AuthMode }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

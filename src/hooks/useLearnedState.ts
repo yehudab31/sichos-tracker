@@ -16,11 +16,11 @@ function readLocalStorage(): LearnedMap {
 }
 
 function writeLocalStorage(map: LearnedMap) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch { /* storage unavailable */ }
 }
 
-export function getLocalProgress(): LearnedMap {
-  return readLocalStorage();
+export function clearLocalProgress() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
 }
 
 export function hasLocalProgress(): boolean {
@@ -40,9 +40,10 @@ export async function importLocalProgressToSupabase(user: User): Promise<void> {
     learned_at: new Date().toISOString(),
   }));
 
-  await supabase
+  const { error } = await supabase
     .from('user_sicha_progress')
     .upsert(rows, { onConflict: 'user_id,sicha_id' });
+  if (error) throw error;
 }
 
 export function useLearnedState(user: User | null): [LearnedMap, (id: string) => void, boolean] {
@@ -82,13 +83,6 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
       });
   }, [user]);
 
-  // Persist localStorage when logged out
-  useEffect(() => {
-    if (!user) {
-      writeLocalStorage(learned);
-    }
-  }, [learned, user]);
-
   const toggle = useCallback((id: string) => {
     setLearned((prev) => {
       const next = { ...prev, [id]: !prev[id] };
@@ -110,6 +104,8 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
             .eq('sicha_id', id)
             .then(() => {});
         }
+      } else {
+        writeLocalStorage(next);
       }
 
       return next;

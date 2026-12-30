@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="he">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sichos Tracker — לקוטי שיחות</title>
-    <meta name="description" content="Track your Likkutei Sichos learning across all 39 volumes. Page-weighted progress, PDF access, and cloud sync." />
+    <title>Sichos Tracker: Track the Likkutei Sichos You've Learned</title>
+    <meta name="description" content="Free Likkutei Sichos tracker. Mark off the sichos you've learned and see your progress across all 39 volumes. No account needed to start." />
+    <link rel="canonical" href="https://sichos-tracker.vercel.app/" />
 
     <!-- Open Graph -->
     <meta property="og:type"        content="website" />
@@ -24,7 +25,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown to crawlers and before the app loads; React replaces it. -->
+    <div id="root">
+      <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <h1 class="font-serif text-3xl font-semibold">Track the Likkutei Sichos you've learned</h1>
+        <p class="mt-2">Sichos Tracker (לקוטי שיחות) is a free tracker for Likkutei Sichos, also spelled Likutei Sichos. Mark off each sicha you learn and see your progress across all 39 volumes. You can start without an account.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

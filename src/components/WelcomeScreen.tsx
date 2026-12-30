@@ -1,9 +1,21 @@
-import { BookOpen } from 'lucide-react';
-import AuthForm from './AuthForm';
+import { ArrowLeft, BookOpen } from 'lucide-react';
+import AuthForm, { type AuthMode } from './AuthForm';
 
-export default function WelcomeScreen() {
+interface Props {
+  initialMode: AuthMode;
+  onBack: () => void;
+}
+
+export default function WelcomeScreen({ initialMode, onBack }: Props) {
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
+      <button
+        onClick={onBack}
+        className="flex items-center gap-1.5 text-sm font-medium text-[#0B1F3A] hover:underline mb-8"
+      >
+        <ArrowLeft size={14} />
+        Back to bookshelf
+      </button>
       <div className="grid md:grid-cols-2 gap-12 items-center">
         {/* Left — info */}
         <div>
@@ -32,7 +44,7 @@ export default function WelcomeScreen() {
 
         {/* Right — auth form */}
         <div className="bg-white rounded-2xl border border-[#ddd4c0] p-6 sm:p-8 shadow-sm">
-          <AuthForm />
+          <AuthForm key={initialMode} initialMode={initialMode} />
         </div>
       </div>
     </section>

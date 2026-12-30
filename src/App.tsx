@@ -4,13 +4,15 @@ import TopStats from './components/TopStats';
 import Bookshelf from './components/Bookshelf';
 import Footer from './components/Footer';
 import WelcomeScreen from './components/WelcomeScreen';
+import GuestBanner from './components/GuestBanner';
+import type { AuthMode } from './components/AuthForm';
 import ImportPrompt from './components/ImportPrompt';
 import AdminStats from './components/AdminStats';
 import ShareView from './components/ShareView';
 import StarsPanel from './components/StarsPanel';
-import { useLearnedState, hasLocalProgress, importLocalProgressToSupabase } from './hooks/useLearnedState';
+import { useLearnedState, hasLocalProgress, clearLocalProgress, importLocalProgressToSupabase } from './hooks/useLearnedState';
 import { useAuth } from './hooks/useAuth';
-import { useSichaStars } from './hooks/useSichaStars';
+import { useSichaStars, hasLocalStars, clearLocalStars, importLocalStarsToSupabase } from './hooks/useSichaStars';
 import { SAMPLE_VOLUMES } from './data/sampleData';
 import { Loader2 } from 'lucide-react';
 
@@ -31,11 +33,14 @@ function MainApp() {
   const [showImport, setShowImport]   = useState(false);
   const [importing, setImporting]     = useState(false);
   const [importChecked, setImportChecked] = useState(false);
+  const [importError, setImportError] = useState('');
   const [view, setView] = useState<AppView>('shelf');
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
 
   useEffect(() => {
     if (user && !importChecked) {
-      if (hasLocalProgress()) setShowImport(true);
+      setAuthMode(null);
+      if (hasLocalProgress() || hasLocalStars()) setShowImport(true);
       setImportChecked(true);
     }
     if (!user) { setImportChecked(false); setShowImport(false); }
@@ -44,10 +49,29 @@ function MainApp() {
   async function handleImport() {
     if (!user) return;
     setImporting(true);
-    await importLocalProgressToSupabase(user);
-    setShowImport(false);
-    setImporting(false);
+    setImportError('');
+    try {
+      await importLocalProgressToSupabase(user);
+      await importLocalStarsToSupabase(user);
+    } catch {
+      setImportError('Import failed. Nothing was removed from this browser. Please try again.');
+      setImporting(false);
+      return;
+    }
+    // Saved to the account, so don't offer the same import again
+    clearLocalProgress();
+    clearLocalStars();
     window.location.reload();
+  }
+
+  function changeView(next: AppView) {
+    setAuthMode(null);
+    setView(next);
+  }
+
+  function openAuth(mode: AuthMode) {
+    setAuthMode(mode);
+    window.scrollTo(0, 0);
   }
 
   if (authLoading) {
@@ -60,14 +84,21 @@ function MainApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8f4]">
-      <Header user={user} view={view} onViewChange={setView} />
+      <Header user={user} view={view} onViewChange={changeView} onLogin={() => openAuth('login')} />
       <main className="flex-1">
-        {user ? (
+        {user || !authMode ? (
           <>
-            {showImport && (
-              <ImportPrompt onImport={handleImport} onDismiss={() => setShowImport(false)} loading={importing} />
+            {!user && <GuestBanner onSignUp={() => openAuth('signup')} />}
+            {!user && view === 'shelf' && (
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+                <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Track the Likkutei Sichos you've learned</h1>
+                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes.</p>
+              </div>
             )}
-            <AdminStats userEmail={user.email ?? undefined} />
+            {showImport && user && (
+              <ImportPrompt onImport={handleImport} onDismiss={() => setShowImport(false)} loading={importing} error={importError} />
+            )}
+            {user && <AdminStats userEmail={user.email ?? undefined} />}
 
             {progressLoading ? (
               <div className="flex items-center justify-center py-20">
@@ -106,7 +137,7 @@ function MainApp() {
             )}
           </>
         ) : (
-          <WelcomeScreen />
+          <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} />
         )}
       </main>
       <Footer />
