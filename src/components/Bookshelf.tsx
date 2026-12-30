@@ -181,7 +181,7 @@ function SpineLine() {
 
 function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 3px' }}>
+    <div className="absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 1px' }}>
       <SpineLine />
       <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
         <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
@@ -191,12 +191,12 @@ function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
         <span dir="rtl" style={{ fontSize: 12, fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
-          {`חלק ${hebNum}`}
+          חלק <br className="sm:hidden" />{hebNum}
         </span>
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line', padding: '0 2px' }}>
+        <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
           {sefarim.join('\n')}
         </span>
       </div>
@@ -414,8 +414,8 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
           <div className="w-2 h-2 rounded-full bg-[#0B1F3A]/30" />
           <span className="text-xs text-[#4a3f30] font-medium tracking-wide uppercase">לקוטי שיחות — {volumes.length} חלקים</span>
         </div>
-        <div className="px-6 pt-10 pb-3">
-          <div dir="rtl" style={{ display: 'grid', gridTemplateColumns: 'repeat(13, minmax(0, 1fr))', gap: '6px', alignItems: 'end' }}>
+        <div className="px-3 sm:px-6 pt-10 pb-3">
+          <div dir="rtl" className="grid grid-cols-10 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
             {volumes.map(vol => (
               <BookSpine key={vol.id} volume={vol} progress={calcProgress(vol, learned)}
                 onClick={() => handleOpen(vol)} dimmed={matchingVolIds !== null && !matchingVolIds.has(vol.id)} />

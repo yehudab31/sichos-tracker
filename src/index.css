@@ -141,7 +141,7 @@
   }
 
   .kehot-logo {
-    width: min(100% + 4px, 38px); /* phone spines are narrow, so use their full width */
+    width: min(100%, 38px);
     aspect-ratio: 192 / 241;
     flex-shrink: 0;
     background: currentColor;
