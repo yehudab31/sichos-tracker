@@ -145,7 +145,7 @@
     animation: check-drop 0.75s ease-out;
   }
 
-  /* Golden teak bookcase: change these to change the wood */
+  /* Golden teak bookcase with a darker inside: change these to change the wood */
   .bookcase {
     --wood-top: #c99a63;
     --wood-light: #b98650;
@@ -153,8 +153,9 @@
     --wood-low: #8a5b2e;
     --wood-edge: #754a22;
     --wood-line: #653d1a;
-    --wood-back: #a87542;
+    --wood-back: #7a4e28;
     --wood-shadow: 58, 32, 10;
+    --inside-shadow: 38, 20, 6;
     --side: 9px;
     padding: 0 var(--side);
     background:
@@ -183,8 +184,8 @@
   .bookcase-row {
     padding: 15px 3px 0;
     background:
-      linear-gradient(180deg, rgba(var(--wood-shadow), 0.55), rgba(var(--wood-shadow), 0.12) 20px, transparent),
-      linear-gradient(90deg, rgba(var(--wood-shadow), 0.38), transparent 8px, transparent calc(100% - 8px), rgba(var(--wood-shadow), 0.38)),
+      linear-gradient(180deg, rgba(var(--inside-shadow), 0.55), rgba(var(--inside-shadow), 0.12) 20px, transparent),
+      linear-gradient(90deg, rgba(var(--inside-shadow), 0.38), transparent 8px, transparent calc(100% - 8px), rgba(var(--inside-shadow), 0.38)),
       var(--wood-back);
   }
 
