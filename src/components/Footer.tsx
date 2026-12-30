@@ -21,6 +21,7 @@ export default function Footer() {
           </div>
 
           <div className="text-xs text-white/40 text-center sm:text-right">
+            <a href="/how-it-works" className="inline-block mb-1 text-white/80 hover:text-white underline">How it works</a>
             <p>Likkutei Sichos — 39 volumes</p>
             <p className="mt-0.5">© {new Date().getFullYear()} Sichos Tracker</p>
           </div>

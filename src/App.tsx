@@ -92,7 +92,7 @@ function MainApp() {
             {!user && view === 'shelf' && (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
                 <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Track the Likkutei Sichos you've learned</h1>
-                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes.</p>
+                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes. <a href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</a></p>
               </div>
             )}
             {showImport && user && (
