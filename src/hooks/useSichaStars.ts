@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { keepSynced, readMarks, setMark } from '../lib/accountStore';
 
 export type StarsMap = Record<string, boolean>;
 
@@ -57,30 +58,24 @@ export function useSichaStars(user: User | null) {
   const [favorites,  setFavorites]  = useState<StarsMap>({});
   const [bookmarks,  setBookmarks]  = useState<StarsMap>({});
 
-  // Load on mount / user change
+  // The id, not the object: see useLearnedState
+  const userId = user?.id;
+
   useEffect(() => {
-    if (!user) {
+    if (!userId) {
       setFavorites(readLocalStars('favorite'));
       setBookmarks(readLocalStars('bookmark'));
       return;
     }
-    supabase
-      .from('user_sicha_stars')
-      .select('sicha_id, type')
-      .eq('user_id', user.id)
-      .then(({ data }) => {
-        const f: StarsMap = {};
-        const b: StarsMap = {};
-        for (const row of data ?? []) {
-          if (row.type === 'favorite') f[row.sicha_id] = true;
-          if (row.type === 'bookmark') b[row.sicha_id] = true;
-        }
-        setFavorites(f);
-        setBookmarks(b);
-      });
-  }, [user?.id]);
+    const show = () => {
+      setFavorites(readMarks(userId, 'favorite') ?? {});
+      setBookmarks(readMarks(userId, 'bookmark') ?? {});
+    };
+    show();
+    return keepSynced(userId, 'stars', show);
+  }, [userId]);
 
-  async function toggle(sichaId: string, type: 'favorite' | 'bookmark') {
+  function toggle(sichaId: string, type: 'favorite' | 'bookmark') {
     const current = type === 'favorite' ? favorites : bookmarks;
     const setter  = type === 'favorite' ? setFavorites : setBookmarks;
 
@@ -90,17 +85,8 @@ export function useSichaStars(user: User | null) {
     else updated[sichaId] = true;
     setter(updated);
 
-    if (user) {
-      if (isOn) {
-        await supabase.from('user_sicha_stars')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('sicha_id', sichaId)
-          .eq('type', type);
-      } else {
-        await supabase.from('user_sicha_stars')
-          .upsert({ user_id: user.id, sicha_id: sichaId, type });
-      }
+    if (userId) {
+      setMark(userId, type, sichaId, !isOn);
     } else {
       try { localStorage.setItem(LOCAL_KEYS[type], JSON.stringify(updated)); } catch { /* storage unavailable */ }
     }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Loader2 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { fetchRows } from '../lib/accountStore';
 import { SAMPLE_VOLUMES } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 
@@ -14,20 +14,11 @@ export default function ShareView({ userId }: Props) {
   const [error, setError]     = useState('');
 
   useEffect(() => {
-    supabase
-      .from('user_sicha_progress')
-      .select('sicha_id, learned')
-      .eq('user_id', userId)
-      .eq('learned', true)
-      .then(({ data, error: err }) => {
-        if (err) { setError('Could not load progress.'); }
-        else {
-          const map: LearnedMap = {};
-          for (const row of data ?? []) map[row.sicha_id] = true;
-          setLearned(map);
-        }
-        setLoading(false);
-      });
+    fetchRows(userId, 'learned').catch(() => null).then((rows) => {
+      if (rows) setLearned(Object.fromEntries(rows.map((row) => [row.sicha_id, true])));
+      else setError('Could not load progress.');
+      setLoading(false);
+    });
   }, [userId]);
 
   const allSichos     = SAMPLE_VOLUMES.flatMap((v) => v.sichos);

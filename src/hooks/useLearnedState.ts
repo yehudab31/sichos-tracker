@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { keepSynced, readMarks, setMark } from '../lib/accountStore';
 
 const STORAGE_KEY = 'sichos-tracker-learned';
 
@@ -49,71 +50,39 @@ export async function importLocalProgressToSupabase(user: User): Promise<void> {
 export function useLearnedState(user: User | null): [LearnedMap, (id: string) => void, boolean] {
   const [learned, setLearned] = useState<LearnedMap>({});
   const [loading, setLoading] = useState(true);
-  const isMounted = useRef(true);
+  const latest = useRef(learned);
   // Returning to the tab yields a new user object for the same person. Depending
   // on the id avoids a reload that would reset the page's scroll position.
   const userId = user?.id;
 
-  useEffect(() => {
-    isMounted.current = true;
-    return () => { isMounted.current = false; };
+  const show = useCallback((map: LearnedMap) => {
+    latest.current = map;
+    setLearned(map);
   }, []);
 
-  // Load progress
   useEffect(() => {
     if (!userId) {
-      setLearned(readLocalStorage());
+      show(readLocalStorage());
       setLoading(false);
       return;
     }
 
-    setLoading(true);
-    supabase
-      .from('user_sicha_progress')
-      .select('sicha_id, learned')
-      .eq('user_id', userId)
-      .eq('learned', true)
-      .then(({ data }) => {
-        if (!isMounted.current) return;
-        const map: LearnedMap = {};
-        if (data) {
-          for (const row of data) {
-            map[row.sicha_id] = true;
-          }
-        }
-        setLearned(map);
-        setLoading(false);
-      });
-  }, [userId]);
+    const saved = readMarks(userId, 'learned');
+    show(saved ?? {});
+    setLoading(!saved);
+    return keepSynced(userId, 'learned', () => {
+      show(readMarks(userId, 'learned') ?? {});
+      setLoading(false);
+    });
+  }, [userId, show]);
 
   const toggle = useCallback((id: string) => {
-    setLearned((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
-
-      if (userId) {
-        if (next[id]) {
-          supabase
-            .from('user_sicha_progress')
-            .upsert(
-              { user_id: userId, sicha_id: id, learned: true, learned_at: new Date().toISOString() },
-              { onConflict: 'user_id,sicha_id' }
-            )
-            .then(() => {});
-        } else {
-          supabase
-            .from('user_sicha_progress')
-            .delete()
-            .eq('user_id', userId)
-            .eq('sicha_id', id)
-            .then(() => {});
-        }
-      } else {
-        writeLocalStorage(next);
-      }
-
-      return next;
-    });
-  }, [userId]);
+    const on = !latest.current[id];
+    const next = { ...latest.current, [id]: on };
+    show(next);
+    if (userId) setMark(userId, 'learned', id, on);
+    else writeLocalStorage(next);
+  }, [userId, show]);
 
   return [learned, toggle, loading];
 }

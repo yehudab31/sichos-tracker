@@ -1,4 +1,4 @@
-import { BookOpen, LogOut, Share2, Check, Star, Bookmark } from 'lucide-react';
+import { BookOpen, LogOut, Share2, Check, Star, Bookmark, MonitorDown } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
@@ -10,9 +10,11 @@ interface Props {
   view: AppView;
   onViewChange: (v: AppView) => void;
   onLogin: () => void;
+  /** Missing when the site can't be installed or already runs as an app */
+  onInstall?: () => void;
 }
 
-export default function Header({ user, view, onViewChange, onLogin }: Props) {
+export default function Header({ user, view, onViewChange, onLogin, onInstall }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function handleLogout() {
@@ -52,6 +54,16 @@ export default function Header({ user, view, onViewChange, onLogin }: Props) {
 
             <nav className="flex items-center gap-2">
               {user && <span className="hidden lg:block text-xs text-[#4a3f30] truncate max-w-[160px] mr-1">{user.email}</span>}
+
+              {onInstall && (
+                <button
+                  onClick={onInstall}
+                  className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-all duration-150"
+                >
+                  <MonitorDown size={13} />
+                  Use as app
+                </button>
+              )}
 
               {/* Favorites tab */}
               <button

@@ -14,7 +14,11 @@ import { useLearnedState, hasLocalProgress, clearLocalProgress, importLocalProgr
 import { useAuth } from './hooks/useAuth';
 import { useSichaStars, hasLocalStars, clearLocalStars, importLocalStarsToSupabase } from './hooks/useSichaStars';
 import { SAMPLE_VOLUMES } from './data/sampleData';
-import { Loader2 } from 'lucide-react';
+import InstallStrip from './components/InstallStrip';
+import InstallDialog from './components/InstallDialog';
+import { openInstallPrompt, useInstallWay } from './lib/install';
+import { useOnline } from './hooks/useOnline';
+import { Loader2, WifiOff } from 'lucide-react';
 
 function getShareUserId(): string | null {
   return new URLSearchParams(window.location.search).get('share');
@@ -36,6 +40,10 @@ function MainApp() {
   const [importError, setImportError] = useState('');
   const [view, setView] = useState<AppView>('shelf');
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+
+  const [showInstall, setShowInstall] = useState(false);
+  const installWay = useInstallWay();
+  const online = useOnline();
 
   useEffect(() => {
     if (user && !importChecked) {
@@ -74,6 +82,12 @@ function MainApp() {
     window.scrollTo(0, 0);
   }
 
+  function handleInstall() {
+    if (installWay === 'prompt') void openInstallPrompt();
+    else setShowInstall(true);
+  }
+  const onInstall = installWay ? handleInstall : undefined;
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
@@ -84,7 +98,14 @@ function MainApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8f4]">
-      <Header user={user} view={view} onViewChange={changeView} onLogin={() => openAuth('login')} />
+      <Header user={user} view={view} onViewChange={changeView} onLogin={() => openAuth('login')} onInstall={onInstall} />
+      {onInstall && <InstallStrip onInstall={onInstall} />}
+      {!online && (
+        <p role="status" className="flex items-center justify-center gap-2 bg-[#ddd4c0] px-4 py-2 text-sm text-[#1c1610]">
+          <WifiOff size={16} className="flex-shrink-0" />
+          {user ? "You're offline. Changes are saved here and will sync when you're back online." : "You're offline. You can still check off sichos."}
+        </p>
+      )}
       <main className="flex-1">
         {user || !authMode ? (
           <>
@@ -140,7 +161,15 @@ function MainApp() {
           <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} />
         )}
       </main>
-      <Footer />
+      <Footer onInstall={onInstall} />
+      {showInstall && installWay && installWay !== 'prompt' && (
+        <InstallDialog
+          way={installWay}
+          isGuest={!user}
+          onSignUp={() => { setShowInstall(false); openAuth('signup'); }}
+          onClose={() => setShowInstall(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,29 +1,34 @@
 import { useState, useEffect } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import type { User } from '@supabase/supabase-js';
+import { supabase, getStoredUser } from '../lib/supabase';
+import { clearAccountCopies } from '../lib/accountStore';
 
 interface AuthState {
-  session: Session | null;
   user: User | null;
   loading: boolean;
 }
 
 export function useAuth(): AuthState {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(getStoredUser);
+  const [loading, setLoading] = useState(!user);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? getStoredUser());
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        clearAccountCopies();
+        setUser(null);
+      } else {
+        setUser(session?.user ?? getStoredUser());
+      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
-  return { session, user: session?.user ?? null, loading };
+  return { user, loading };
 }
