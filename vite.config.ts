@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -8,18 +9,16 @@ function serviceWorker(): Plugin {
   return {
     name: 'service-worker',
     apply: 'build',
-    generateBundle(_options, bundle) {
+    // After writing, since Vite drops some files (such as empty scripts) late in
+    // the build, and a single missing file would stop the offline copy from saving
+    writeBundle({ dir = 'dist' }) {
       const source = readFileSync('src/sw.js', 'utf8');
-      const assets = Object.keys(bundle)
-        .filter((file) => file.startsWith('assets/'))
-        .map((file) => `/${file}`)
-        .sort();
+      const assets = readdirSync(join(dir, 'assets')).map((file) => `/assets/${file}`).sort();
       const version = createHash('sha256').update(source + assets.join()).digest('hex').slice(0, 10);
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sw.js',
-        source: source.replace('__ASSETS__', JSON.stringify(assets)).replace('__VERSION__', version),
-      });
+      writeFileSync(
+        join(dir, 'sw.js'),
+        source.replace('__ASSETS__', JSON.stringify(assets)).replace('__VERSION__', version)
+      );
     },
   };
 }
