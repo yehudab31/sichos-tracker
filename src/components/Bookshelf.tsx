@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { X, Search } from 'lucide-react';
 import SichaRow, { DachIcon } from './SichaRow';
 import HapticTap, { vibrate } from './HapticTap';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import type { Volume, Sicha } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import type { StarsMap } from '../hooks/useSichaStars';
@@ -19,7 +20,7 @@ interface Props {
 // ── Design tokens ─────────────────────────────────────────────────────────────
 
 const BOOK_HEIGHT = 250;
-const EMPTY_BG    = 'rgba(11, 31, 58, 0.06)';
+const EMPTY_BG    = '#f3f3f4';
 const FILL_BG     = '#0B1F3A';
 const SPINE_TEXT  = '#0B1F3A';
 const SPINE_SILVER = '#CDD2DA';
@@ -238,7 +239,7 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
 
       <div
         className="relative overflow-hidden w-full transition-transform duration-200 group-hover:scale-[1.04] group-hover:-translate-y-1.5"
-        style={{ height: BOOK_HEIGHT, background: EMPTY_BG, borderRadius: '2px 2px 0 0', border: '1px solid rgba(11,31,58,0.13)', boxShadow: '2px 0 6px rgba(0,0,0,0.1), -1px 0 3px rgba(0,0,0,0.05)' }}
+        style={{ height: BOOK_HEIGHT, background: EMPTY_BG, backgroundClip: 'padding-box', borderRadius: '2px 2px 0 0', border: '1px solid rgba(11,31,58,0.13)', boxShadow: '2px 0 6px rgba(0,0,0,0.1), -1px 0 3px rgba(0,0,0,0.05)' }}
       >
         {/* Fill rising from bottom */}
         <div className="absolute bottom-0 left-0 right-0 transition-all duration-700"
@@ -339,6 +340,14 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
 export default function Bookshelf({ volumes, learned, favorites, bookmarks, onToggle, onToggleFavorite, onToggleBookmark }: Props) {
   const [search, setSearch] = useState('');
 
+  // Each row of books sits on its own shelf (keep in step with the grid columns)
+  const perShelf = useMediaQuery('(min-width: 640px)') ? 13 : 10;
+  const shelves = useMemo(
+    () => Array.from({ length: Math.ceil(volumes.length / perShelf) }, (_, i) =>
+      volumes.slice(i * perShelf, (i + 1) * perShelf)),
+    [volumes, perShelf]
+  );
+
   const [openVolumeId, setOpenVolumeId] = useState<number | null>(() => {
     try { const s = sessionStorage.getItem(SESSION_KEY); return s ? Number(s) : null; } catch { return null; }
   });
@@ -423,14 +432,22 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
           <div className="w-2 h-2 rounded-full bg-[#0B1F3A]/30" />
           <span className="text-xs text-[#4a3f30] font-medium tracking-wide uppercase">לקוטי שיחות — {volumes.length} חלקים</span>
         </div>
-        <div className="px-3 sm:px-6 pt-10 pb-3">
-          <div dir="rtl" className="grid grid-cols-10 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
-            {volumes.map(vol => (
-              <BookSpine key={vol.id} volume={vol} progress={calcProgress(vol, learned)}
-                onClick={() => handleOpen(vol)} dimmed={matchingVolIds !== null && !matchingVolIds.has(vol.id)} />
+        <div className="px-[15px] sm:px-10 pt-4 sm:pt-6 pb-3">
+          <div className="bookcase">
+            <div className="bookcase-ledge" />
+            {shelves.map(shelf => (
+              <div key={shelf[0].id}>
+                <div dir="rtl" className="bookcase-row grid grid-cols-10 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
+                  {shelf.map(vol => (
+                    <BookSpine key={vol.id} volume={vol} progress={calcProgress(vol, learned)}
+                      onClick={() => handleOpen(vol)} dimmed={matchingVolIds !== null && !matchingVolIds.has(vol.id)} />
+                  ))}
+                </div>
+                <div className="bookcase-board" />
+              </div>
             ))}
+            <div className="bookcase-base" />
           </div>
-          <div style={{ height: 14, background: 'linear-gradient(180deg, #c8b89a 0%, #a08860 100%)', borderRadius: '0 0 4px 4px', boxShadow: '0 5px 12px rgba(0,0,0,0.22)' }} />
         </div>
         <p className="text-xs text-[#4a3f30]/50 text-center py-4">Click a volume to track which sichos you have learned</p>
       </div>
