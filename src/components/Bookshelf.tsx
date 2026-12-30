@@ -129,20 +129,25 @@ function SpineContent({ book }: { book: Book }) {
       <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
         <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
           לקוטי שיחות
+          {book.subtitle && <span className="block">{book.subtitle}</span>}
         </span>
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" className={`${spineSize(book.spine)} lg:text-[13px]`} style={{ fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
-          {book.spine.split(' ').map((word, i) => (
-            <Fragment key={i}>{i > 0 && <> <br className="sm:hidden" /></>}{word}</Fragment>
+        <span dir="rtl" className={`${spineSize(book.spine.join(' '))} lg:text-[13px]`} style={{ fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
+          {book.spine.map((name) => (
+            <span key={name} className="block">
+              {name.split(' ').map((word, i) => (
+                <Fragment key={i}>{i > 0 && <> <br className="sm:hidden" /></>}{word}</Fragment>
+              ))}
+            </span>
           ))}
         </span>
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
-          {book.sefarim.join('\n')}
+        <span dir="rtl" className={`text-[min(7.5px,2vw)] ${book.subtitle ? 'lg:text-[10px]' : ''}`} style={{ fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
+          {book.details.join('\n')}
         </span>
       </div>
       <SpineLine />
@@ -237,6 +242,7 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
             <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{book.name}</h2>
+            {book.subtitle && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-serif">{book.details.join(' · ')}</p>}
             <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{done} / {total} pages · {percent}% complete</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
@@ -377,7 +383,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
       <div className="bg-white rounded-2xl border border-[#ddd4c0] shadow-sm overflow-hidden">
         <div dir="rtl" className="bg-[#f7f3ed] px-4 sm:px-6 py-2.5 border-b border-[#ddd4c0] flex items-center justify-between gap-3">
           <span className="text-xs text-[#4a3f30] font-medium">
-            לקוטי שיחות — {view === 'chalakim' ? `${volumes.length} חלקים` : '54 פרשיות'}
+            לקוטי שיחות — {view === 'chalakim' ? `${volumes.length} חלקים` : `${books.length} ספרים`}
           </span>
           <div role="group" aria-label="Arrange the bookshelf by" className="flex flex-shrink-0 rounded-lg border border-[#ddd4c0] bg-white p-0.5">
             {SHELF_VIEWS.map(({ id, hebrew, english }) => (
@@ -415,7 +421,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
             <div className="bookcase-base" />
           </div>
         </div>
-        <p className="text-xs text-[#4a3f30]/50 text-center py-4">{view === 'chalakim' ? 'Click a volume to track which sichos you have learned' : 'Click a parsha to see all its sichos, including the Yomim Tovim near it'}</p>
+        <p className="text-xs text-[#4a3f30]/50 text-center py-4">{view === 'chalakim' ? 'Click a volume to track which sichos you have learned' : 'Click a parsha to see all its sichos, including its Yomim Tovim'}</p>
       </div>
 
       {openBook && (

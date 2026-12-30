@@ -8,10 +8,12 @@ export interface Book {
   key: string;
   /** Heading of the open book, and its tooltip */
   name: string;
-  /** Large lettering on the spine */
-  spine: string;
-  /** Small lines under it */
-  sefarim: string[];
+  /** Large lettering on the spine, one entry per parsha */
+  spine: string[];
+  /** Small lines at the top, under the name of the set */
+  subtitle?: string;
+  /** Small lines under the large lettering: the volume's Chumashim or the parsha's special days */
+  details: string[];
   entries: { sicha: Sicha; volId: number }[];
 }
 
@@ -32,8 +34,8 @@ function volumeBook(volume: Volume): Book {
   return {
     key: String(volume.id),
     name: `חלק ${num}`,
-    spine: `חלק ${num}`,
-    sefarim: SEFER_ORDER.filter((s) => found.has(s)),
+    spine: [`חלק ${num}`],
+    details: SEFER_ORDER.filter((s) => found.has(s)),
     entries: volume.sichos.map((sicha) => ({ sicha, volId: volume.id })),
   };
 }
@@ -47,8 +49,9 @@ export const BOOKS: Record<ShelfView, Book[]> = {
   parshiyos: PARSHA_BOOKS.map((b) => ({
     key: `parsha-${b.name}`,
     name: b.name,
-    spine: b.name,
-    sefarim: b.sefer ? [b.sefer] : [],
+    spine: b.name.split(' - '),
+    subtitle: b.sefer,
+    details: b.specialDays,
     entries: b.sichos.flatMap((id) => allEntries.get(id) ?? []),
   })),
 };
