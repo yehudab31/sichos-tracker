@@ -1,8 +1,9 @@
-import { useState, useMemo, useRef, useLayoutEffect } from 'react';
+import { Fragment, useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { X, Search } from 'lucide-react';
 import SichaRow, { DachIcon } from './SichaRow';
 import HapticTap, { vibrate } from './HapticTap';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { BOOKS, HEB_NUMS, pageProgress, type Book, type ShelfView } from '../lib/books';
 import type { Volume, Sicha } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import type { StarsMap } from '../hooks/useSichaStars';
@@ -24,15 +25,6 @@ const EMPTY_BG    = '#f3f3f4';
 const FILL_BG     = '#0B1F3A';
 const SPINE_TEXT  = '#0B1F3A';
 const SPINE_SILVER = '#CDD2DA';
-
-// ── Hebrew volume numbers ─────────────────────────────────────────────────────
-
-const HEB_NUMS: Record<number, string> = {
-  1:'א', 2:'ב', 3:'ג', 4:'ד', 5:'ה', 6:'ו', 7:'ז', 8:'ח', 9:'ט', 10:'י',
-  11:'יא', 12:'יב', 13:'יג', 14:'יד', 15:'טו', 16:'טז', 17:'יז', 18:'יח', 19:'יט', 20:'כ',
-  21:'כא', 22:'כב', 23:'כג', 24:'כד', 25:'כה', 26:'כו', 27:'כז', 28:'כח', 29:'כט', 30:'ל',
-  31:'לא', 32:'לב', 33:'לג', 34:'לד', 35:'לה', 36:'לו', 37:'לז', 38:'לח', 39:'לט',
-};
 
 // ── English → Hebrew search ───────────────────────────────────────────────────
 
@@ -90,6 +82,8 @@ const EN_TO_HE: Record<string, string> = {
   'nitzavim':'נצבים','netzavim':'נצבים',
   'vayelech':'וילך',
   'haazinu':'האזינו',
+  'vezos haberacha':'ברכה','vzos habracha':'ברכה','vezot haberacha':'ברכה',
+  'pirkei avos':'פר"א','pirkei avot':'פר"א','avos':'פר"א',
   'chanukah':'חנוכה','hanukkah':'חנוכה',
   'purim':'פורים',
   'pesach':'חה"פ','passover':'חה"פ',
@@ -114,74 +108,21 @@ function matchesSicha(sicha: Sicha, q: string): boolean {
   return !!(heb && sicha.title.includes(heb));
 }
 
-// ── Sefer helpers ─────────────────────────────────────────────────────────────
-
-const PARSHA_TO_SEFER: Record<string, string> = {
-  'בראשית':'בראשית','נח':'בראשית','לך לך':'בראשית','וירא':'בראשית',
-  'חיי שרה':'בראשית','תולדות':'בראשית','ויצא':'בראשית','וישלח':'בראשית',
-  'וישב':'בראשית','מקץ':'בראשית','ויגש':'בראשית','ויחי':'בראשית',
-  'שמות':'שמות','וארא':'שמות','בא':'שמות','בשלח':'שמות',
-  'יתרו':'שמות','משפטים':'שמות','תרומה':'שמות','תצוה':'שמות',
-  'כי תשא':'שמות','תשא':'שמות','ויקהל':'שמות','פקודי':'שמות',
-  'ויקהל פקודי':'שמות',
-  'ויקרא':'ויקרא','צו':'ויקרא','שמיני':'ויקרא','תזריע':'ויקרא',
-  'מצורע':'ויקרא','אחרי':'ויקרא','אחרי מות':'ויקרא','קדושים':'ויקרא',
-  'אחרי קדושים':'ויקרא','אמור':'ויקרא','בהר':'ויקרא','בחוקותי':'ויקרא',
-  'בהר בחוקותי':'ויקרא',
-  'במדבר':'במדבר','נשא':'במדבר','בהעלותך':'במדבר','שלח':'במדבר',
-  'שלח לך':'במדבר','קרח':'במדבר','חוקת':'במדבר','חקת':'במדבר',
-  'בלק':'במדבר','פנחס':'במדבר','מטות':'במדבר','מסעי':'במדבר',
-  'מטות מסעי':'במדבר','מטו"מ':'במדבר',
-  'דברים':'דברים','ואתחנן':'דברים','עקב':'דברים','ראה':'דברים',
-  'שופטים':'דברים','תצא':'דברים','כי תצא':'דברים',
-  'תבא':'דברים','כי תבא':'דברים','נצבים':'דברים',
-  'וילך':'דברים','נצבים וילך':'דברים','האזינו':'דברים',
-};
-
-const SEFER_ORDER = ['בראשית','שמות','ויקרא','במדבר','דברים'];
-const ORDINALS    = new Set(['א','ב','ג','ד','ה','ו','ז','ח','ט','י']);
-
-function cleanTitle(raw: string): string {
-  let t = raw.trim();
-  if (/^(פ'|פר'|פרשת)\s/.test(t)) t = t.replace(/^(פ'|פר'|פרשת)\s+/, '').trim();
-  const dash = t.indexOf(' - ');
-  if (dash !== -1) t = t.slice(0, dash).trim();
-  const parts = t.split(' ');
-  if (parts.length > 1 && ORDINALS.has(parts[parts.length - 1])) t = parts.slice(0, -1).join(' ');
-  return t;
-}
-
-function getSeferForTitle(raw: string): string | null {
-  const t = cleanTitle(raw);
-  if (PARSHA_TO_SEFER[t]) return PARSHA_TO_SEFER[t];
-  for (const [key, sefer] of Object.entries(PARSHA_TO_SEFER)) {
-    if (t.includes(key)) return sefer;
-  }
-  return null;
-}
-
-function getSefarimForVolume(volume: Volume): string[] {
-  const found = new Set<string>();
-  for (const s of volume.sichos) {
-    const sefer = getSeferForTitle(s.title);
-    if (sefer) found.add(sefer);
-  }
-  return SEFER_ORDER.filter(s => found.has(s));
-}
-
-function calcProgress(volume: Volume, learned: LearnedMap): number {
-  const total = volume.sichos.reduce((s, x) => s + x.pageCount, 0);
-  const done  = volume.sichos.filter(x => learned[x.id]).reduce((s, x) => s + x.pageCount, 0);
-  return total === 0 ? 0 : done / total;
-}
-
 // ── Spine lettering ───────────────────────────────────────────────────────────
 
 function SpineLine() {
   return <div className="spine-ridge" />;
 }
 
-function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }) {
+/** Phone spines are narrow, so a long parsha name gets smaller letters there */
+function spineSize(text: string): string {
+  const longest = Math.max(...text.split(' ').map((word) => word.length));
+  if (longest <= 4) return 'text-[12px]';
+  if (longest === 5) return 'text-[min(10px,2.75vw)]';
+  return longest === 6 ? 'text-[min(9px,2.35vw)]' : 'text-[min(8px,2.1vw)]';
+}
+
+function SpineContent({ book }: { book: Book }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 1px' }}>
       <SpineLine />
@@ -192,14 +133,16 @@ function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" style={{ fontSize: 12, fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
-          חלק <br className="sm:hidden" />{hebNum}
+        <span dir="rtl" className={`${spineSize(book.spine)} lg:text-[13px]`} style={{ fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
+          {book.spine.split(' ').map((word, i) => (
+            <Fragment key={i}>{i > 0 && <> <br className="sm:hidden" /></>}{word}</Fragment>
+          ))}
         </span>
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
         <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
-          {sefarim.join('\n')}
+          {book.sefarim.join('\n')}
         </span>
       </div>
       <SpineLine />
@@ -213,13 +156,9 @@ function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }
 
 // ── BookSpine ─────────────────────────────────────────────────────────────────
 
-function BookSpine({ volume, progress, onClick, dimmed }: {
-  volume: Volume; progress: number; onClick: () => void; dimmed?: boolean;
+function BookSpine({ book, fillPct, onClick, dimmed }: {
+  book: Book; fillPct: number; onClick: () => void; dimmed?: boolean;
 }) {
-  const fillPct = Math.round(progress * 100);
-  const sefarim = getSefarimForVolume(volume);
-  const hebNum  = HEB_NUMS[volume.id] ?? String(volume.id);
-
   function handleClick() {
     vibrate(12);
     onClick();
@@ -229,7 +168,7 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
     <div className="relative">
     <button
       onClick={handleClick}
-      title={`חלק ${hebNum} — ${fillPct}%`}
+      title={`${book.name} — ${fillPct}%`}
       className={`group relative block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 transition-opacity duration-200 ${dimmed ? 'opacity-20' : 'opacity-100'}`}
       style={{ width: '100%' }}
     >
@@ -247,14 +186,14 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
 
         {/* Navy lettering, with a silver copy showing only where the fill covers it */}
         <div className="absolute inset-0" style={{ color: SPINE_TEXT }}>
-          <SpineContent hebNum={hebNum} sefarim={sefarim} />
+          <SpineContent book={book} />
         </div>
         <div
           aria-hidden="true"
           className="absolute inset-0 transition-all duration-700"
           style={{ color: SPINE_SILVER, clipPath: `inset(${100 - fillPct}% 0 0 0)` }}
         >
-          <SpineContent hebNum={hebNum} sefarim={sefarim} />
+          <SpineContent book={book} />
         </div>
       </div>
     </button>
@@ -263,22 +202,20 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
   );
 }
 
-// ── sessionStorage keys ───────────────────────────────────────────────────────
+// ── Storage keys ───────────────────────────────────────────────────────
 
+const VIEW_KEY    = 'sichos-shelf-view';
 const SESSION_KEY = 'sichosTracker_openVolumeId';
 const SCROLL_KEY  = 'sichosTracker_drawerScroll';
 
 // ── SichaDrawer ───────────────────────────────────────────────────────────────
 
-function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggleFavorite, onToggleBookmark, onClose }: {
-  volume: Volume; learned: LearnedMap; favorites: StarsMap; bookmarks: StarsMap;
+function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFavorite, onToggleBookmark, onClose }: {
+  book: Book; learned: LearnedMap; favorites: StarsMap; bookmarks: StarsMap;
   onToggle: (id: string) => void; onToggleFavorite: (id: string) => void;
   onToggleBookmark: (id: string) => void; onClose: () => void;
 }) {
-  const total      = volume.sichos.reduce((s, x) => s + x.pageCount, 0);
-  const learnedPgs = volume.sichos.filter(x => learned[x.id]).reduce((s, x) => s + x.pageCount, 0);
-  const fillPct    = total === 0 ? 0 : Math.round((learnedPgs / total) * 100);
-  const hebNum     = HEB_NUMS[volume.id] ?? String(volume.id);
+  const { total, done, percent } = pageProgress(book, learned);
   const listRef    = useRef<HTMLDivElement>(null);
 
   // Phones may reload a background tab, so put the list back where it was
@@ -299,8 +236,8 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
       <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
-            <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{`חלק ${hebNum}`}</h2>
-            <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{learnedPgs} / {total} pages · {fillPct}% complete</p>
+            <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{book.name}</h2>
+            <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{done} / {total} pages · {percent}% complete</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
             <X size={16} />
@@ -309,15 +246,15 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
         <div className="px-6 py-3 border-b border-[#ddd4c0] bg-[#f7f3ed]">
           <div className="flex items-center gap-3">
             <div className="flex-1 h-2 rounded-full bg-[#ddd4c0] overflow-hidden">
-              <div className="h-2 rounded-full bg-[#0B1F3A] transition-all duration-500" style={{ width: `${fillPct}%` }} />
+              <div className="h-2 rounded-full bg-[#0B1F3A] transition-all duration-500" style={{ width: `${percent}%` }} />
             </div>
-            <span className="text-xs font-semibold text-[#0B1F3A]">{fillPct}%</span>
+            <span className="text-xs font-semibold text-[#0B1F3A]">{percent}%</span>
           </div>
         </div>
         <div ref={listRef} onScroll={saveScroll} className="flex-1 overflow-y-auto py-2">
-          {volume.sichos.map((s) => (
+          {book.entries.map(({ sicha: s, volId }) => (
             <SichaRow
-              key={s.id} sicha={s} volId={volume.id}
+              key={s.id} sicha={s} volId={volId}
               isLearned={!!learned[s.id]} isFav={!!favorites[s.id]} isBook={!!bookmarks[s.id]}
               onToggle={onToggle} onToggleFavorite={onToggleFavorite} onToggleBookmark={onToggleBookmark}
             />
@@ -334,34 +271,45 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
   );
 }
 
+const SHELF_VIEWS: { id: ShelfView; hebrew: string; english: string }[] = [
+  { id: 'chalakim', hebrew: 'חלקים', english: 'By volume (Chalakim)' },
+  { id: 'parshiyos', hebrew: 'פרשיות', english: 'By parsha (Parshiyos)' },
+];
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function Bookshelf({ volumes, learned, favorites, bookmarks, onToggle, onToggleFavorite, onToggleBookmark }: Props) {
   const [search, setSearch] = useState('');
+  const [view, setView] = useState<ShelfView>(() => {
+    try { return localStorage.getItem(VIEW_KEY) === 'parshiyos' ? 'parshiyos' : 'chalakim'; } catch { return 'chalakim'; }
+  });
+  const books = BOOKS[view];
+
+  function changeView(next: ShelfView) {
+    vibrate(12);
+    setView(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* storage unavailable */ }
+  }
 
   // Each row of books sits on its own shelf (keep in step with the grid columns)
   const perShelf = useMediaQuery('(min-width: 640px)') ? 13 : 8;
   const shelves = useMemo(
-    () => Array.from({ length: Math.ceil(volumes.length / perShelf) }, (_, i) =>
-      volumes.slice(i * perShelf, (i + 1) * perShelf)),
-    [volumes, perShelf]
+    () => Array.from({ length: Math.ceil(books.length / perShelf) }, (_, i) =>
+      books.slice(i * perShelf, (i + 1) * perShelf)),
+    [books, perShelf]
   );
 
-  const [openVolumeId, setOpenVolumeId] = useState<number | null>(() => {
-    try { const s = sessionStorage.getItem(SESSION_KEY); return s ? Number(s) : null; } catch { return null; }
+  const [openKey, setOpenKey] = useState<string | null>(() => {
+    try { return sessionStorage.getItem(SESSION_KEY); } catch { return null; }
   });
 
-  const openVolume = useMemo(
-    () => openVolumeId != null ? (volumes.find(v => v.id === openVolumeId) ?? null) : null,
-    [openVolumeId, volumes]
-  );
+  const openBook = books.find((b) => b.key === openKey) ?? null;
 
-  function handleOpen(vol: Volume | null) {
-    const id = vol?.id ?? null;
-    setOpenVolumeId(id);
+  function handleOpen(book: Book | null) {
+    setOpenKey(book?.key ?? null);
     try {
       sessionStorage.removeItem(SCROLL_KEY);
-      if (id != null) sessionStorage.setItem(SESSION_KEY, String(id));
+      if (book) sessionStorage.setItem(SESSION_KEY, book.key);
       else sessionStorage.removeItem(SESSION_KEY);
     } catch { /* storage unavailable */ }
   }
@@ -378,10 +326,10 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
     return hits;
   }, [search, volumes]);
 
-  const matchingVolIds = useMemo(() => {
-    if (!searchResults) return null;
-    return new Set(searchResults.map(r => r.vol.id));
-  }, [searchResults]);
+  const matchingIds = useMemo(
+    () => searchResults && new Set(searchResults.map(r => r.sicha.id)),
+    [searchResults]
+  );
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-14">
@@ -427,19 +375,38 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
       )}
 
       <div className="bg-white rounded-2xl border border-[#ddd4c0] shadow-sm overflow-hidden">
-        <div className="bg-[#f7f3ed] px-6 py-3 border-b border-[#ddd4c0] flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-[#0B1F3A]/30" />
-          <span className="text-xs text-[#4a3f30] font-medium tracking-wide uppercase">לקוטי שיחות — {volumes.length} חלקים</span>
+        <div dir="rtl" className="bg-[#f7f3ed] px-4 sm:px-6 py-2.5 border-b border-[#ddd4c0] flex items-center justify-between gap-3">
+          <span className="text-xs text-[#4a3f30] font-medium">
+            לקוטי שיחות — {view === 'chalakim' ? `${volumes.length} חלקים` : '54 פרשיות'}
+          </span>
+          <div role="group" aria-label="Arrange the bookshelf by" className="flex flex-shrink-0 rounded-lg border border-[#ddd4c0] bg-white p-0.5">
+            {SHELF_VIEWS.map(({ id, hebrew, english }) => (
+              <div key={id} className="relative">
+                <button
+                  onClick={() => changeView(id)}
+                  aria-pressed={view === id}
+                  aria-label={english}
+                  className={`rounded-md px-3.5 py-1.5 font-serif text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 ${
+                    view === id ? 'bg-[#0B1F3A] text-white' : 'text-[#4a3f30] hover:text-[#0B1F3A]'
+                  }`}
+                >
+                  {hebrew}
+                </button>
+                <HapticTap onTap={() => changeView(id)} />
+              </div>
+            ))}
+          </div>
         </div>
         <div className="px-[15px] sm:px-10 pt-4 sm:pt-6 pb-3">
           <div className="bookcase">
             <div className="bookcase-ledge" />
             {shelves.map(shelf => (
-              <div key={shelf[0].id}>
+              <div key={shelf[0].key}>
                 <div dir="rtl" className="bookcase-row grid grid-cols-8 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
-                  {shelf.map(vol => (
-                    <BookSpine key={vol.id} volume={vol} progress={calcProgress(vol, learned)}
-                      onClick={() => handleOpen(vol)} dimmed={matchingVolIds !== null && !matchingVolIds.has(vol.id)} />
+                  {shelf.map(book => (
+                    <BookSpine key={book.key} book={book} fillPct={pageProgress(book, learned).percent}
+                      onClick={() => handleOpen(book)}
+                      dimmed={matchingIds !== null && !book.entries.some(e => matchingIds.has(e.sicha.id))} />
                   ))}
                 </div>
                 <div className="bookcase-board" />
@@ -448,12 +415,12 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
             <div className="bookcase-base" />
           </div>
         </div>
-        <p className="text-xs text-[#4a3f30]/50 text-center py-4">Click a volume to track which sichos you have learned</p>
+        <p className="text-xs text-[#4a3f30]/50 text-center py-4">{view === 'chalakim' ? 'Click a volume to track which sichos you have learned' : 'Click a parsha to see all its sichos, including the Yomim Tovim near it'}</p>
       </div>
 
-      {openVolume && (
+      {openBook && (
         <SichaDrawer
-          volume={openVolume} learned={learned} favorites={favorites} bookmarks={bookmarks}
+          key={openBook.key} book={openBook} learned={learned} favorites={favorites} bookmarks={bookmarks}
           onToggle={onToggle} onToggleFavorite={onToggleFavorite} onToggleBookmark={onToggleBookmark}
           onClose={() => handleOpen(null)}
         />
