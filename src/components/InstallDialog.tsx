@@ -48,7 +48,7 @@ export default function InstallDialog({ way, isGuest, onSignUp, onClose }: Props
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
           <h2 id="install-title" className="text-lg font-semibold">
-            {way === 'mac' ? 'Add Sichos Tracker to your Dock' : 'Add Sichos Tracker to your home screen'}
+            {way === 'mac' ? 'Add My Sichos Tracker to your Dock' : 'Add My Sichos Tracker to your home screen'}
           </h2>
           <button onClick={onClose} aria-label="Close" className="-m-2 p-2 text-[#4a3f30] hover:text-[#1c1610]">
             <X size={20} />

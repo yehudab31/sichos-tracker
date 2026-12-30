@@ -7,7 +7,7 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <img src={logo} alt="" className="h-9 sm:h-10 w-auto flex-shrink-0" />
-            <span className="font-semibold text-white/90 tracking-tight">Sichos Tracker</span>
+            <span className="font-semibold text-white/90 tracking-tight">My Sichos Tracker</span>
           </div>
 
           <div
@@ -24,7 +24,7 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
               <button onClick={onInstall} className="ml-4 mb-1 text-white/80 hover:text-white underline">Use as app</button>
             )}
             <p>Likkutei Sichos — 39 volumes</p>
-            <p className="mt-0.5">© {new Date().getFullYear()} Sichos Tracker</p>
+            <p className="mt-0.5">© {new Date().getFullYear()} My Sichos Tracker</p>
           </div>
         </div>
       </div>

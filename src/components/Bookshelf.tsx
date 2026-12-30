@@ -340,7 +340,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
   const [search, setSearch] = useState('');
 
   // Each row of books sits on its own shelf (keep in step with the grid columns)
-  const perShelf = useMediaQuery('(min-width: 640px)') ? 13 : 10;
+  const perShelf = useMediaQuery('(min-width: 640px)') ? 13 : 8;
   const shelves = useMemo(
     () => Array.from({ length: Math.ceil(volumes.length / perShelf) }, (_, i) =>
       volumes.slice(i * perShelf, (i + 1) * perShelf)),
@@ -436,7 +436,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
             <div className="bookcase-ledge" />
             {shelves.map(shelf => (
               <div key={shelf[0].id}>
-                <div dir="rtl" className="bookcase-row grid grid-cols-10 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
+                <div dir="rtl" className="bookcase-row grid grid-cols-8 gap-1 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-1.5 items-end">
                   {shelf.map(vol => (
                     <BookSpine key={vol.id} volume={vol} progress={calcProgress(vol, learned)}
                       onClick={() => handleOpen(vol)} dimmed={matchingVolIds !== null && !matchingVolIds.has(vol.id)} />

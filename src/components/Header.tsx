@@ -46,7 +46,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
           >
             <img src={logo} alt="" className="h-9 sm:h-10 w-auto flex-shrink-0" />
             <div className="text-left">
-              <span className="text-[#1c1610] font-semibold text-lg tracking-tight block leading-tight">Sichos Tracker</span>
+              <span className="text-[#1c1610] font-semibold text-base sm:text-lg leading-tight tracking-tight block">My Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase leading-tight">Likkutei Sichos</span>
             </div>
           </button>
@@ -57,7 +57,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               {onInstall && (
                 <button
                   onClick={onInstall}
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-all duration-150"
+                  className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-all duration-150"
                 >
                   <MonitorDown size={13} />
                   Use as app
@@ -67,7 +67,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               {/* Favorites tab */}
               <button
                 onClick={() => onViewChange(view === 'favorites' ? 'shelf' : 'favorites')}
-                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-all duration-150 ${
+                className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-150 ${
                   view === 'favorites'
                     ? 'bg-amber-50 border-amber-300 text-amber-700'
                     : 'text-[#4a3f30] border-[#ddd4c0] hover:border-amber-300 hover:text-amber-600'
@@ -80,7 +80,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               {/* Bookmarks tab */}
               <button
                 onClick={() => onViewChange(view === 'bookmarks' ? 'shelf' : 'bookmarks')}
-                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-all duration-150 ${
+                className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-150 ${
                   view === 'bookmarks'
                     ? 'bg-blue-50 border-blue-300 text-blue-700'
                     : 'text-[#4a3f30] border-[#ddd4c0] hover:border-blue-300 hover:text-blue-600'
@@ -94,7 +94,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               {/* Share */}
               <button
                 onClick={handleShare}
-                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-all duration-200 ${
+                className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-200 ${
                   copied
                     ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
                     : 'text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A]'

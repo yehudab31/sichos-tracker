@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Sichos Tracker",
-  "short_name": "Sichos",
+  "name": "My Sichos Tracker",
+  "short_name": "My Sichos",
   "description": "Track the Likkutei Sichos you've learned across all 39 volumes.",
   "start_url": "/",
   "scope": "/",
