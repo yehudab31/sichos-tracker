@@ -10,7 +10,7 @@ const SLOW_NETWORK_MS = 4000;
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll([...ASSETS, '/favicon.svg', '/manifest.webmanifest']);
+    await cache.addAll([...ASSETS, '/favicon.png', '/manifest.webmanifest']);
     await Promise.all(PAGES.map(async (page) => {
       const response = await fetch(page, { cache: 'reload' });
       if (!response.ok) throw new Error(`Could not save ${page}`);
@@ -44,8 +44,8 @@ self.addEventListener('fetch', (event) => {
     if (PAGES.includes(page)) event.respondWith(latestPage(event, page));
   } else if (ASSETS.includes(url.pathname) || url.pathname.startsWith('/assets/')) {
     event.respondWith(savedFirst(request, CACHE));
-  } else if (url.pathname === '/favicon.svg') {
-    event.respondWith(fetch(request).catch(() => caches.match('/favicon.svg')));
+  } else if (url.pathname === '/favicon.png') {
+    event.respondWith(fetch(request).catch(() => caches.match('/favicon.png')));
   }
 });
 

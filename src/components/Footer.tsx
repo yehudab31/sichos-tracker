@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react';
+import logo from '../assets/logo.png';
 
 export default function Footer({ onInstall }: { onInstall?: () => void }) {
   return (
@@ -6,9 +6,7 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-[#b8882a] rounded-lg flex items-center justify-center">
-              <BookOpen size={15} className="text-white" />
-            </div>
+            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
             <span className="font-semibold text-white/90 tracking-tight">Sichos Tracker</span>
           </div>
 

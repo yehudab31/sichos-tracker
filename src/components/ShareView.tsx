@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import logo from '../assets/logo.png';
 import { fetchRows } from '../lib/accountStore';
 import { SAMPLE_VOLUMES } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
@@ -39,9 +40,7 @@ export default function ShareView({ userId }: Props) {
       <header className="bg-white border-b border-[#ddd4c0] sticky top-0 z-50 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#0B1F3A] rounded-lg flex items-center justify-center">
-              <BookOpen size={18} className="text-white" />
-            </div>
+            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
             <div>
               <span className="text-[#1c1610] font-semibold text-lg tracking-tight">Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase ml-0.5">Shared Progress</span>

@@ -1,7 +1,8 @@
-import { BookOpen, LogOut, Share2, Check, Star, Bookmark, MonitorDown } from 'lucide-react';
+import { LogOut, Share2, Check, Star, Bookmark, MonitorDown } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
+import logo from '../assets/logo.png';
 
 export type AppView = 'shelf' | 'favorites' | 'bookmarks';
 
@@ -43,9 +44,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
             onClick={() => onViewChange('shelf')}
             className="flex items-center gap-3 hover:opacity-80 transition-opacity"
           >
-            <div className="w-9 h-9 bg-[#0B1F3A] rounded-lg flex items-center justify-center shadow-sm">
-              <BookOpen size={18} className="text-white" strokeWidth={2} />
-            </div>
+            <img src={logo} alt="" className="w-11 h-11 flex-shrink-0" />
             <div className="text-left">
               <span className="text-[#1c1610] font-semibold text-lg tracking-tight block leading-tight">Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase leading-tight">Likkutei Sichos</span>
