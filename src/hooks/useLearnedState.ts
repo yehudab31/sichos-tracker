@@ -50,6 +50,9 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
   const [learned, setLearned] = useState<LearnedMap>({});
   const [loading, setLoading] = useState(true);
   const isMounted = useRef(true);
+  // Returning to the tab yields a new user object for the same person. Depending
+  // on the id avoids a reload that would reset the page's scroll position.
+  const userId = user?.id;
 
   useEffect(() => {
     isMounted.current = true;
@@ -58,7 +61,7 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
 
   // Load progress
   useEffect(() => {
-    if (!user) {
+    if (!userId) {
       setLearned(readLocalStorage());
       setLoading(false);
       return;
@@ -68,7 +71,7 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
     supabase
       .from('user_sicha_progress')
       .select('sicha_id, learned')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .eq('learned', true)
       .then(({ data }) => {
         if (!isMounted.current) return;
@@ -81,18 +84,18 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
         setLearned(map);
         setLoading(false);
       });
-  }, [user]);
+  }, [userId]);
 
   const toggle = useCallback((id: string) => {
     setLearned((prev) => {
       const next = { ...prev, [id]: !prev[id] };
 
-      if (user) {
+      if (userId) {
         if (next[id]) {
           supabase
             .from('user_sicha_progress')
             .upsert(
-              { user_id: user.id, sicha_id: id, learned: true, learned_at: new Date().toISOString() },
+              { user_id: userId, sicha_id: id, learned: true, learned_at: new Date().toISOString() },
               { onConflict: 'user_id,sicha_id' }
             )
             .then(() => {});
@@ -100,7 +103,7 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
           supabase
             .from('user_sicha_progress')
             .delete()
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .eq('sicha_id', id)
             .then(() => {});
         }
@@ -110,7 +113,7 @@ export function useLearnedState(user: User | null): [LearnedMap, (id: string) =>
 
       return next;
     });
-  }, [user]);
+  }, [userId]);
 
   return [learned, toggle, loading];
 }

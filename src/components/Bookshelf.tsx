@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
-import { X, CheckSquare, Square, Search, BookOpen, Star, Bookmark } from 'lucide-react';
+import { useState, useMemo, useRef, useLayoutEffect } from 'react';
+import { X, Search } from 'lucide-react';
+import SichaRow, { DachIcon } from './SichaRow';
 import type { Volume, Sicha } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import type { StarsMap } from '../hooks/useSichaStars';
@@ -16,14 +17,11 @@ interface Props {
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 
-const BOOK_HEIGHT = 210;
+const BOOK_HEIGHT = 250;
 const EMPTY_BG    = 'rgba(11, 31, 58, 0.06)';
 const FILL_BG     = '#0B1F3A';
-// Dark navy text on light background = perfect contrast.
-// When the dark fill rises and covers the text, they merge seamlessly (same color).
-// No outline or shadow needed — this is the cleanest approach.
 const SPINE_TEXT  = '#0B1F3A';
-const SPINE_LINE  = 'rgba(11, 31, 58, 0.2)';
+const SPINE_SILVER = '#CDD2DA';
 
 // ── Hebrew volume numbers ─────────────────────────────────────────────────────
 
@@ -33,22 +31,6 @@ const HEB_NUMS: Record<number, string> = {
   21:'כא', 22:'כב', 23:'כג', 24:'כד', 25:'כה', 26:'כו', 27:'כז', 28:'כח', 29:'כט', 30:'ל',
   31:'לא', 32:'לב', 33:'לג', 34:'לד', 35:'לה', 36:'לו', 37:'לז', 38:'לח', 39:'לט',
 };
-
-// ── dach.dev ──────────────────────────────────────────────────────────────────
-
-function getDachUrl(sicha: Sicha, volId: number): string {
-  const m = sicha.pageRef?.match(/ע[^0-9]*(\d+)/);
-  return m
-    ? `https://dach.dev/book/likkutei-sichos/viewer/${m[1]}_${volId}`
-    : `https://dach.dev/book/likkutei-sichos/toc?volume=${volId}`;
-}
-
-function openDach(sicha: Sicha, volId: number) {
-  const url = getDachUrl(sicha, volId);
-  const a = document.createElement('a');
-  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
 
 // ── English → Hebrew search ───────────────────────────────────────────────────
 
@@ -191,10 +173,40 @@ function calcProgress(volume: Volume, learned: LearnedMap): number {
   return total === 0 ? 0 : done / total;
 }
 
-// ── SpineLine ─────────────────────────────────────────────────────────────────
+// ── Spine lettering ───────────────────────────────────────────────────────────
 
 function SpineLine() {
-  return <div style={{ width: '68%', height: 1, background: SPINE_LINE, flexShrink: 0 }} />;
+  return <div style={{ width: '68%', height: 1, background: 'currentColor', opacity: 0.45, flexShrink: 0 }} />;
+}
+
+function SpineContent({ hebNum, sefarim }: { hebNum: string; sefarim: string[] }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 3px' }}>
+      <SpineLine />
+      <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
+        <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
+          לקוטי שיחות
+        </span>
+      </div>
+      <SpineLine />
+      <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
+        <span dir="rtl" style={{ fontSize: 12, fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
+          {`חלק ${hebNum}`}
+        </span>
+      </div>
+      <SpineLine />
+      <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
+        <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line', padding: '0 2px' }}>
+          {sefarim.join('\n')}
+        </span>
+      </div>
+      <SpineLine />
+      <div className="flex items-center justify-center w-full flex-shrink-0" style={{ padding: '5px 0' }}>
+        <div className="kehot-logo" />
+      </div>
+      <SpineLine />
+    </div>
+  );
 }
 
 // ── BookSpine ─────────────────────────────────────────────────────────────────
@@ -225,27 +237,16 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
         <div className="absolute bottom-0 left-0 right-0 transition-all duration-700"
           style={{ height: `${fillPct}%`, background: FILL_BG }} />
 
-        {/* Text content — dark navy on light bg, merges with fill when covered */}
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-between" style={{ padding: '8px 3px' }}>
-          <SpineLine />
-          <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-            <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px', color: SPINE_TEXT }}>
-              לקוטי שיחות
-            </span>
-          </div>
-          <SpineLine />
-          <div className="flex flex-[1.5] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-            <span dir="rtl" style={{ fontSize: 12, fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2, color: SPINE_TEXT }}>
-              {`חלק ${hebNum}`}
-            </span>
-          </div>
-          <SpineLine />
-          <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-            <span dir="rtl" style={{ fontSize: 7.5, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line', padding: '0 2px', color: SPINE_TEXT }}>
-              {sefarim.join('\n')}
-            </span>
-          </div>
-          <SpineLine />
+        {/* Navy lettering, with a silver copy showing only where the fill covers it */}
+        <div className="absolute inset-0" style={{ color: SPINE_TEXT }}>
+          <SpineContent hebNum={hebNum} sefarim={sefarim} />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 transition-all duration-700"
+          style={{ color: SPINE_SILVER, clipPath: `inset(${100 - fillPct}% 0 0 0)` }}
+        >
+          <SpineContent hebNum={hebNum} sefarim={sefarim} />
         </div>
       </div>
       <div style={{ width: '100%', height: 5, background: '#06121e', opacity: 0.85, borderRadius: '0 0 1px 1px' }} />
@@ -253,75 +254,10 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
   );
 }
 
-// ── SichaRow ──────────────────────────────────────────────────────────────────
+// ── sessionStorage keys ───────────────────────────────────────────────────────
 
-function SichaRow({ sicha, isLearned, isFav, isBook, onToggle, onToggleFavorite, onToggleBookmark, volId, volLabel }: {
-  sicha: Sicha; isLearned: boolean; isFav: boolean; isBook: boolean;
-  onToggle: (id: string) => void;
-  onToggleFavorite: (id: string) => void;
-  onToggleBookmark: (id: string) => void;
-  volId: number; volLabel?: string;
-}) {
-  return (
-    <div
-      dir="rtl"
-      className={`flex items-center gap-1.5 px-4 py-3 border-b border-[#f0ebe3] transition-colors ${isLearned ? 'bg-[#0B1F3A]/5' : 'hover:bg-[#f7f3ed]'}`}
-    >
-      {/* Learned checkbox */}
-      <button onClick={() => onToggle(sicha.id)} className="flex-shrink-0">
-        {isLearned
-          ? <CheckSquare size={19} className="text-[#0B1F3A]" />
-          : <Square      size={19} className="text-[#ddd4c0]" />}
-      </button>
-
-      {/* Title + pageRef */}
-      <button onClick={() => onToggle(sicha.id)} className="flex-1 min-w-0 text-right" dir="rtl">
-        <div className={`text-sm font-semibold font-serif truncate ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
-          {sicha.title}
-        </div>
-        {(sicha.pageRef || volLabel) && (
-          <div className="flex items-center gap-1.5 mt-0.5">
-            {sicha.pageRef && <span className="text-xs text-[#4a3f30]/60">{sicha.pageRef}</span>}
-            {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-serif">{volLabel}</span>}
-          </div>
-        )}
-      </button>
-
-      {/* pp */}
-      <div className="flex-shrink-0" dir="ltr">
-        <span className="text-xs font-medium text-[#4a3f30]">{sicha.pageCount}</span>
-        <span className="text-[10px] text-[#4a3f30]/60 ml-0.5">pp</span>
-      </div>
-
-      {/* Star */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggleFavorite(sicha.id); }}
-        title={isFav ? 'Remove favorite' : 'Add to favorites'}
-        className="flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-colors hover:bg-[#fff8e1]"
-      >
-        <Star size={13} className={isFav ? 'text-amber-400' : 'text-[#ddd4c0]'} fill={isFav ? '#fbbf24' : 'none'} />
-      </button>
-
-      {/* Bookmark */}
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggleBookmark(sicha.id); }}
-        title={isBook ? 'Remove bookmark' : 'Add bookmark'}
-        className="flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-colors hover:bg-[#e8f4ff]"
-      >
-        <Bookmark size={13} className={isBook ? 'text-blue-400' : 'text-[#ddd4c0]'} fill={isBook ? '#60a5fa' : 'none'} />
-      </button>
-
-      {/* dach.dev */}
-      <button
-        onClick={(e) => { e.stopPropagation(); openDach(sicha, volId); }}
-        title="Read on dach.dev"
-        className="flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-[#4a3f30]/40 hover:text-[#0B1F3A] hover:bg-[#eee8de] transition-colors"
-      >
-        <BookOpen size={13} />
-      </button>
-    </div>
-  );
-}
+const SESSION_KEY = 'sichosTracker_openVolumeId';
+const SCROLL_KEY  = 'sichosTracker_drawerScroll';
 
 // ── SichaDrawer ───────────────────────────────────────────────────────────────
 
@@ -334,6 +270,19 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
   const learnedPgs = volume.sichos.filter(x => learned[x.id]).reduce((s, x) => s + x.pageCount, 0);
   const fillPct    = total === 0 ? 0 : Math.round((learnedPgs / total) * 100);
   const hebNum     = HEB_NUMS[volume.id] ?? String(volume.id);
+  const listRef    = useRef<HTMLDivElement>(null);
+
+  // Phones may reload a background tab, so put the list back where it was
+  useLayoutEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(SCROLL_KEY);
+      if (saved && listRef.current) listRef.current.scrollTop = Number(saved);
+    } catch { /* storage unavailable */ }
+  }, []);
+
+  function saveScroll(e: React.UIEvent<HTMLDivElement>) {
+    try { sessionStorage.setItem(SCROLL_KEY, String(e.currentTarget.scrollTop)); } catch { /* storage unavailable */ }
+  }
 
   return (
     <>
@@ -342,7 +291,7 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
             <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{`חלק ${hebNum}`}</h2>
-            <p className="text-xs text-[#4a3f30] mt-0.5">{learnedPgs} / {total} pages · {fillPct}% complete</p>
+            <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{learnedPgs} / {total} pages · {fillPct}% complete</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
             <X size={16} />
@@ -356,7 +305,7 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
             <span className="text-xs font-semibold text-[#0B1F3A]">{fillPct}%</span>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto py-2">
+        <div ref={listRef} onScroll={saveScroll} className="flex-1 overflow-y-auto py-2">
           {volume.sichos.map((s) => (
             <SichaRow
               key={s.id} sicha={s} volId={volume.id}
@@ -367,18 +316,14 @@ function SichaDrawer({ volume, learned, favorites, bookmarks, onToggle, onToggle
         </div>
         <div className="px-6 py-4 border-t border-[#ddd4c0] bg-[#f7f3ed]">
           <p className="text-xs text-[#4a3f30]/70 text-center">
-            <BookOpen size={10} className="inline mr-1" />
-            Book icon opens the sicha on dach.dev in a new tab
+            <span className="inline-block align-middle mr-1"><DachIcon size={12} /></span>
+            Learn the sicha on dach.dev (opens in a new tab)
           </p>
         </div>
       </div>
     </>
   );
 }
-
-// ── sessionStorage key for open volume ───────────────────────────────────────
-
-const SESSION_KEY = 'sichosTracker_openVolumeId';
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
@@ -398,9 +343,10 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
     const id = vol?.id ?? null;
     setOpenVolumeId(id);
     try {
+      sessionStorage.removeItem(SCROLL_KEY);
       if (id != null) sessionStorage.setItem(SESSION_KEY, String(id));
       else sessionStorage.removeItem(SESSION_KEY);
-    } catch {}
+    } catch { /* storage unavailable */ }
   }
 
   const searchResults = useMemo(() => {

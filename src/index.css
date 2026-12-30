@@ -53,3 +53,132 @@
     color: var(--color-ink-muted);
   }
 }
+
+@layer components {
+  .site-tooltip {
+    position: fixed;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #0B1F3A;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(11, 31, 58, 0.22);
+    animation: tooltip-in 0.14s ease-out;
+  }
+
+  .site-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--arrow-x, 50%);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #0B1F3A;
+  }
+
+  /* The wash starts at the checkbox (right side, rows are RTL) */
+  .learned-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(11, 31, 58, 0.1);
+    clip-path: circle(0 at calc(100% - 28px) 50%);
+    transition: clip-path 0.3s ease-in;
+  }
+
+  .learned-fill.is-learned {
+    clip-path: circle(150% at calc(100% - 28px) 50%);
+    transition: clip-path 0.75s cubic-bezier(0.3, 0.1, 0.3, 1) 0.16s;
+  }
+
+  .learned-box {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    border: 2px solid #cbbfa6;
+    background: #fff;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  button:hover > .learned-box {
+    border-color: #0B1F3A;
+  }
+
+  .learned-box.is-learned {
+    background: #0B1F3A;
+    border-color: #0B1F3A;
+  }
+
+  .learned-box svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin: -2px;
+    fill: none;
+    stroke: #dfe4ec;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .learned-box.is-learned svg {
+    opacity: 1;
+  }
+
+  .learned-box.is-bouncing {
+    animation: box-press 0.55s ease-out;
+  }
+
+  .learned-box.is-bouncing svg {
+    animation: check-drop 0.55s ease-out;
+  }
+
+  .kehot-logo {
+    width: min(100% + 4px, 38px); /* phone spines are narrow, so use their full width */
+    aspect-ratio: 192 / 241;
+    flex-shrink: 0;
+    background: currentColor;
+    -webkit-mask: url('./assets/kehot-logo.png') center / contain no-repeat;
+    mask: url('./assets/kehot-logo.png') center / contain no-repeat;
+  }
+}
+
+@keyframes tooltip-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@keyframes box-press {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.8); }
+  55% { transform: scale(1.14); }
+  78% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+@keyframes check-drop {
+  0% { opacity: 0; transform: translateY(-12px) scale(1.5); }
+  35% { opacity: 1; transform: translateY(1px) scale(0.8); }
+  58% { transform: translateY(-3px) scale(1.18); }
+  80% { transform: translateY(0) scale(0.95); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-tooltip,
+  .learned-box.is-bouncing,
+  .learned-box.is-bouncing svg {
+    animation: none;
+  }
+
+  .learned-fill,
+  .learned-fill.is-learned {
+    transition: none;
+  }
+}
