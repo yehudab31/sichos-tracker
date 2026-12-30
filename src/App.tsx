@@ -18,6 +18,7 @@ import InstallStrip from './components/InstallStrip';
 import InstallDialog from './components/InstallDialog';
 import { openInstallPrompt, useInstallWay } from './lib/install';
 import { useOnline } from './hooks/useOnline';
+import { useAppUpdate } from './hooks/useAppUpdate';
 import { Loader2, WifiOff } from 'lucide-react';
 
 function getShareUserId(): string | null {
@@ -44,6 +45,7 @@ function MainApp() {
   const [showInstall, setShowInstall] = useState(false);
   const installWay = useInstallWay();
   const online = useOnline();
+  const updateReady = useAppUpdate();
 
   useEffect(() => {
     if (user && !importChecked) {
@@ -100,6 +102,12 @@ function MainApp() {
     <div className="min-h-screen flex flex-col bg-[#faf8f4]">
       <Header user={user} view={view} onViewChange={changeView} onLogin={() => openAuth('login')} onInstall={onInstall} />
       {onInstall && <InstallStrip onInstall={onInstall} />}
+      {updateReady && (
+        <div role="status" className="flex items-center justify-center gap-3 bg-[#0B1F3A] px-4 py-2 text-sm text-white">
+          A new version is ready
+          <button onClick={() => window.location.reload()} className="rounded-lg bg-white px-3 py-1.5 font-medium text-[#0B1F3A]">Update</button>
+        </div>
+      )}
       {!online && (
         <p role="status" className="flex items-center justify-center gap-2 bg-[#ddd4c0] px-4 py-2 text-sm text-[#1c1610]">
           <WifiOff size={16} className="flex-shrink-0" />

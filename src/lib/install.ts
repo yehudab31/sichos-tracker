@@ -14,7 +14,7 @@ const ua = navigator.userAgent;
 const isApplePhone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const isMacSafari = /Macintosh/.test(ua) && /Version\/.*Safari/.test(ua) && !isApplePhone;
 
-function runsAsApp() {
+export function runsAsApp() {
   return window.matchMedia('(display-mode: standalone)').matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
