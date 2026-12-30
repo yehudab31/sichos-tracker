@@ -81,19 +81,35 @@
     border-top-color: #0B1F3A;
   }
 
-  /* The wash starts at the checkbox (right side, rows are RTL) */
+  /* Ink spreading from the checkbox (right side, rows are RTL): a light wave
+     leads and a slower one follows, together making the full shade. */
   .learned-fill {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(11, 31, 58, 0.1);
-    clip-path: circle(0 at calc(100% - 28px) 50%);
-    transition: clip-path 0.3s ease-in;
   }
 
-  .learned-fill.is-learned {
-    clip-path: circle(150% at calc(100% - 28px) 50%);
-    transition: clip-path 0.75s cubic-bezier(0.3, 0.1, 0.3, 1) 0.16s;
+  .learned-fill::before,
+  .learned-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 31, 58, 0.052);
+    clip-path: ellipse(0 0 at calc(100% - 28px) 50%);
+    transition: clip-path 0.45s ease-in;
+  }
+
+  .learned-fill.is-learned::before,
+  .learned-fill.is-learned::after {
+    clip-path: ellipse(150% 150% at calc(100% - 28px) 50%);
+  }
+
+  .learned-fill.is-learned::before {
+    transition: clip-path 1.5s cubic-bezier(0.35, 0.1, 0.4, 1) 0.2s;
+  }
+
+  .learned-fill.is-learned::after {
+    transition: clip-path 2s cubic-bezier(0.45, 0.05, 0.4, 1) 0.3s;
   }
 
   .learned-box {
@@ -120,6 +136,7 @@
     width: 24px;
     height: 24px;
     margin: -2px;
+    overflow: visible;
     fill: none;
     stroke: #dfe4ec;
     stroke-width: 2.6;
@@ -128,20 +145,26 @@
     opacity: 0;
   }
 
+  /* Navy edge keeps the check visible while it is bigger than the box */
+  .learned-box .check-edge {
+    stroke: #0B1F3A;
+    stroke-width: 5.2;
+  }
+
   .learned-box.is-learned svg {
     opacity: 1;
   }
 
   .learned-box.is-bouncing {
-    animation: box-press 0.55s ease-out;
+    animation: box-press 0.75s ease-out;
   }
 
   .learned-box.is-bouncing svg {
-    animation: check-drop 0.55s ease-out;
+    animation: check-drop 0.75s ease-out;
   }
 
   .kehot-logo {
-    width: min(100%, 38px);
+    width: min(84%, 31px);
     aspect-ratio: 192 / 241;
     flex-shrink: 0;
     background: currentColor;
@@ -163,10 +186,11 @@
 }
 
 @keyframes check-drop {
-  0% { opacity: 0; transform: translateY(-12px) scale(1.5); }
-  35% { opacity: 1; transform: translateY(1px) scale(0.8); }
-  58% { transform: translateY(-3px) scale(1.18); }
-  80% { transform: translateY(0) scale(0.95); }
+  0% { opacity: 0; transform: translateY(-10px) scale(2.1); }
+  28% { opacity: 1; transform: translateY(1px) scale(0.75); }
+  50% { transform: translateY(-5px) scale(1.8); }
+  70% { transform: translateY(0) scale(0.88); }
+  85% { transform: translateY(-1px) scale(1.15); }
   100% { opacity: 1; transform: none; }
 }
 
@@ -177,8 +201,8 @@
     animation: none;
   }
 
-  .learned-fill,
-  .learned-fill.is-learned {
-    transition: none;
+  .learned-fill::before,
+  .learned-fill::after {
+    transition: none !important;
   }
 }

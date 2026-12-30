@@ -60,14 +60,14 @@ export default function SichaRow({
         role="checkbox"
         aria-checked={isLearned}
         aria-label={`Learned: ${sicha.title}`}
-        className="flex-shrink-0 p-1 -m-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40"
+        className="relative z-10 flex-shrink-0 p-1 -m-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40"
       >
         <span
           className={`learned-box ${isLearned ? 'is-learned' : ''} ${bounce ? 'is-bouncing' : ''}`}
           onAnimationEnd={(e) => { if (e.target === e.currentTarget) setBounce(false); }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6.5 12.6l3.7 3.7 7.4-8.1" />
+            <path className="check-edge" d="M6.5 12.6l3.7 3.7 7.4-8.1" /><path d="M6.5 12.6l3.7 3.7 7.4-8.1" />
           </svg>
         </span>
       </button>
