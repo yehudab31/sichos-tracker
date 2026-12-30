@@ -3,7 +3,6 @@
 const ASSETS = __ASSETS__;
 const VERSION = '__VERSION__';
 const CACHE = `sichos-${VERSION}`;
-const FONTS = 'sichos-fonts';
 const PAGES = ['/', '/how-it-works'];
 const SLOW_NETWORK_MS = 4000;
 
@@ -24,7 +23,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names
-      .filter((name) => name.startsWith('sichos-') && name !== CACHE && name !== FONTS)
+      .filter((name) => name.startsWith('sichos-') && name !== CACHE)
       .map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -35,15 +34,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(savedFirst(request, FONTS));
-  } else if (url.origin !== self.location.origin) {
+  if (url.origin !== self.location.origin) {
     return; // accounts and progress always go straight to the server
   } else if (request.mode === 'navigate') {
     const page = url.pathname.replace(/\/+$/, '') || '/';
     if (PAGES.includes(page)) event.respondWith(latestPage(event, page));
   } else if (ASSETS.includes(url.pathname) || url.pathname.startsWith('/assets/')) {
-    event.respondWith(savedFirst(request, CACHE));
+    event.respondWith(savedFirst(request));
   } else if (url.pathname === '/favicon.png') {
     event.respondWith(fetch(request).catch(() => caches.match('/favicon.png')));
   }
@@ -67,11 +64,11 @@ async function latestPage(event, page) {
   return Promise.race([fresh.catch(() => saved), slow]);
 }
 
-async function savedFirst(request, name) {
-  const cache = await caches.open(name);
+async function savedFirst(request) {
+  const cache = await caches.open(CACHE);
   const saved = await cache.match(request, { ignoreVary: true });
   if (saved) return saved;
   const response = await fetch(request);
-  if (response.ok || response.type === 'opaque') await cache.put(request, response.clone());
+  if (response.ok) await cache.put(request, response.clone());
   return response;
 }
