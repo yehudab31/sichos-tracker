@@ -7,9 +7,11 @@ interface Props {
   learned: LearnedMap;
 }
 
-function StatCard({ icon, label, value, sub, accent }: {
-  icon: React.ReactNode; label: string; value: string | number; sub: string; accent?: boolean;
+function StatCard({ icon, label, value, sub, done, total, accent }: {
+  icon: React.ReactNode; label: string; value: string | number; sub: string; done: number; total: number; accent?: boolean;
 }) {
+  const pct = total === 0 ? 0 : (done / total) * 100;
+
   return (
     <div className={`bg-white rounded-xl border p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow ${accent ? 'border-[#0B1F3A]/30' : 'border-[#ddd4c0]'}`}>
       <div className="flex items-center justify-between">
@@ -21,6 +23,13 @@ function StatCard({ icon, label, value, sub, accent }: {
       <div>
         <div className="text-3xl font-semibold text-[#1c1610] font-serif">{value}</div>
         <div className="text-xs text-[#4a3f30] mt-1">{sub}</div>
+      </div>
+      <div className="mt-auto h-1.5 rounded-full bg-[#ddd4c0] overflow-hidden" aria-hidden="true">
+        {/* A little always shows once there is any progress */}
+        <div
+          className="h-full rounded-full bg-[#0B1F3A] transition-all duration-500"
+          style={{ width: `${pct}%`, minWidth: done > 0 ? 6 : 0 }}
+        />
       </div>
     </div>
   );
@@ -41,10 +50,10 @@ export default function TopStats({ volumes, learned }: Props) {
       <h2 className="text-lg font-semibold text-[#1c1610] tracking-tight mb-6">Your Progress</h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
-        <StatCard icon={<BookMarked size={16} />} label="Sichos"  value={learnedSichos}              sub={`of ${totalSichos.toLocaleString()}`} />
-        <StatCard icon={<FileText  size={16} />} label="Pages"   value={learnedPages.toLocaleString()} sub={`of ${totalPages.toLocaleString()}`}  />
-        <StatCard icon={<BookOpen  size={16} />} label="Volumes" value={completedVols}              sub="of 39 complete"                       />
-        <StatCard icon={<BarChart3 size={16} />} label="Overall" value={`${sichosPct}%`}            sub="by sicha count" accent               />
+        <StatCard icon={<BookMarked size={16} />} label="Sichos"  value={learnedSichos}              sub={`of ${totalSichos.toLocaleString()}`} done={learnedSichos} total={totalSichos} />
+        <StatCard icon={<FileText  size={16} />} label="Pages"   value={learnedPages.toLocaleString()} sub={`of ${totalPages.toLocaleString()}`} done={learnedPages} total={totalPages} />
+        <StatCard icon={<BookOpen  size={16} />} label="Volumes" value={completedVols}              sub="of 39 complete" done={completedVols} total={39} />
+        <StatCard icon={<BarChart3 size={16} />} label="Overall" value={`${sichosPct}%`}            sub="by sicha count" done={learnedSichos} total={totalSichos} accent />
       </div>
 
       {/* Progress bar — label on the RIGHT (LTR layout, bar left, text right) */}

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Bookmark, Star } from 'lucide-react';
 import type { Sicha } from '../data/sampleData';
 import { animateSlime } from '../lib/slimeFill';
+import HapticTap, { vibrate } from './HapticTap';
 import Tooltip from './Tooltip';
 
 interface Props {
@@ -44,6 +45,7 @@ export default function SichaRow({
   function handleToggle() {
     setBounce(!isLearned);
     if (fillRef.current) animateSlime(fillRef.current, !isLearned);
+    vibrate(15);
     onToggle(sicha.id);
   }
 
@@ -58,6 +60,7 @@ export default function SichaRow({
       {/* Navy shading that spreads across the line from the checkbox */}
       <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
+      <div className="relative flex flex-1 min-w-0 items-center gap-1.5">
       <button
         onClick={handleToggle}
         role="checkbox"
@@ -87,6 +90,9 @@ export default function SichaRow({
           </div>
         )}
       </button>
+
+      <HapticTap onTap={handleToggle} />
+      </div>
 
       {/* pp */}
       <div className="flex-shrink-0" dir="ltr">

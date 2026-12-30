@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { X, Search } from 'lucide-react';
 import SichaRow, { DachIcon } from './SichaRow';
+import HapticTap, { vibrate } from './HapticTap';
 import type { Volume, Sicha } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import type { StarsMap } from '../hooks/useSichaStars';
@@ -218,9 +219,15 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
   const sefarim = getSefarimForVolume(volume);
   const hebNum  = HEB_NUMS[volume.id] ?? String(volume.id);
 
+  function handleClick() {
+    vibrate(12);
+    onClick();
+  }
+
   return (
+    <div className="relative">
     <button
-      onClick={onClick}
+      onClick={handleClick}
       title={`חלק ${hebNum} — ${fillPct}%`}
       className={`group relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 transition-opacity duration-200 ${dimmed ? 'opacity-20' : 'opacity-100'}`}
       style={{ width: '100%' }}
@@ -251,6 +258,8 @@ function BookSpine({ volume, progress, onClick, dimmed }: {
       </div>
       <div style={{ width: '100%', height: 5, background: '#06121e', opacity: 0.85, borderRadius: '0 0 1px 1px' }} />
     </button>
+    <HapticTap onTap={handleClick} />
+    </div>
   );
 }
 
