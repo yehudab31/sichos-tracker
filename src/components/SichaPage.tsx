@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type MouseEvent } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, FileText, Languages, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, FileText, Headphones, Languages, Star } from 'lucide-react';
 import { goToShelf } from '../hooks/useSichaRoute';
 import { runsAsApp } from '../lib/install';
 import { dachUrl, englishUrl, pdfUrl } from '../lib/sichaLinks';
@@ -104,6 +104,11 @@ export default function SichaPage({ entry, ready, isLearned, isFav, isBook, onTo
             {english && (
               <HapticLink data-press="button" href={english} target="_blank" rel="noopener noreferrer" title={details.hasShiur ? 'English translation and audio shiur' : 'English translation'} className={LINK}>
                 <Languages size={15} aria-hidden="true" /> {details.hasShiur ? 'English + Shiur' : 'English'}
+              </HapticLink>
+            )}
+            {details.shiur && (
+              <HapticLink data-press="button" href={details.shiur} target="_blank" rel="noopener noreferrer" title="Audio shiur with an English summary" className={LINK}>
+                <Headphones size={15} aria-hidden="true" /> Shiur
               </HapticLink>
             )}
           </div>

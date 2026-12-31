@@ -2,7 +2,7 @@ import { SAMPLE_VOLUMES, type Sicha } from '../data/sampleData';
 import { PARSHA_BOOKS } from '../data/parshiyos';
 import { TORAH_RECORDINGS } from '../data/english';
 import { englishName } from './sichaNames';
-import { englishUrl } from './sichaLinks';
+import { englishUrl, shiurUrl } from './sichaLinks';
 
 // What a sicha's own page says. Used by the page in the app and by the build,
 // which writes the same words into /sicha/<id>/index.html for Google.
@@ -24,6 +24,7 @@ export function sichaDetails({ sicha, volId }: SichaEntry) {
   const place = `Likkutei Sichos, Volume ${volId}${page ? `, page ${page}` : ''}`;
   const length = `${sicha.pageCount} ${sicha.pageCount === 1 ? 'page' : 'pages'}`;
   const hasShiur = sicha.id in TORAH_RECORDINGS;
+  const shiur = shiurUrl(sicha);
   const hasEnglish = englishUrl(sicha) !== null;
 
   const index = ALL_SICHOS.findIndex((entry) => entry.sicha.id === sicha.id);
@@ -36,10 +37,10 @@ export function sichaDetails({ sicha, volId }: SichaEntry) {
   const more = book ? book.sichos.filter((id) => id !== sicha.id).flatMap((id) => byId.get(id) ?? []) : [];
 
   return {
-    name, page, place, length, hasShiur, hasEnglish, bookName, more,
+    name, page, place, length, hasShiur, shiur, hasEnglish, bookName, more,
     previous: neighbor(-1), next: neighbor(1),
     pageTitle: `${name}: Likkutei Sichos Volume ${volId}${page ? `, Page ${page}` : ''} | My Sichos Tracker`,
-    offers: ['the original PDF', hasShiur && 'an audio shiur', hasEnglish && 'the English translation', 'an AI summary']
+    offers: ['the original PDF', (hasShiur || shiur) && 'an audio shiur', hasEnglish && 'the English translation', 'an AI summary']
       .filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1'),
   };
 }

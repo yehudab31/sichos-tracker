@@ -41,13 +41,21 @@ function useShelfPosition(away: boolean) {
   useEffect(() => {
     if (away) return;
     const kept = spots.current;
-    kept.clear();
-    document.querySelectorAll<HTMLElement>('.sicha-list').forEach((list) => kept.set(list, list.scrollTop));
+    const noteAll = () => {
+      kept.clear();
+      document.querySelectorAll<HTMLElement>('.sicha-list').forEach((list) => kept.set(list, list.scrollTop));
+    };
+    noteAll();
     const note = ({ target }: Event) => {
       if (target instanceof HTMLElement && target.matches('.sicha-list') && target.clientHeight) kept.set(target, target.scrollTop);
     };
     document.addEventListener('scroll', note, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', note, { capture: true });
+    // The scroll event comes a moment late, so a tap right after scrolling could miss it
+    document.addEventListener('click', noteAll, { capture: true });
+    return () => {
+      document.removeEventListener('scroll', note, { capture: true });
+      document.removeEventListener('click', noteAll, { capture: true });
+    };
   }, [away]);
 
   useLayoutEffect(() => {

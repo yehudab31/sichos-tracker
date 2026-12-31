@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
-import { BookOpen, Bookmark, ChevronLeft, FileText, Languages, Star } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronLeft, FileText, Headphones, Languages, Star } from 'lucide-react';
 import type { Sicha } from '../data/sampleData';
 import { runsAsApp } from '../lib/install';
-import { dachUrl, englishUrl, pdfUrl } from '../lib/sichaLinks';
+import { dachUrl, englishUrl, pdfUrl, shiurUrl } from '../lib/sichaLinks';
 import { animateSlime } from '../lib/slimeFill';
 import { HapticLink } from './Haptic';
 import HapticTap, { vibrate } from './HapticTap';
@@ -46,6 +46,7 @@ export default function SichaRow({
   const fillRef = useRef<HTMLDivElement>(null);
   const [showPdf, setShowPdf] = useState(false);
   const english = englishUrl(sicha);
+  const shiur = english ? null : shiurUrl(sicha);
 
   function handleToggle() {
     setBounce(!isLearned);
@@ -153,6 +154,13 @@ export default function SichaRow({
           <Tooltip label="Full English translation">
             <HapticLink data-press="button" href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
               <Languages size={15} aria-hidden="true" /> English
+            </HapticLink>
+          </Tooltip>
+        )}
+        {shiur && (
+          <Tooltip label="Audio shiur with an English summary">
+            <HapticLink data-press="button" href={shiur} target="_blank" rel="noopener noreferrer" aria-label="Shiur: audio with an English summary (opens in a new tab)" className={LINK}>
+              <Headphones size={15} aria-hidden="true" /> Shiur
             </HapticLink>
           </Tooltip>
         )}

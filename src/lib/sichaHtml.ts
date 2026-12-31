@@ -31,7 +31,7 @@ function sichaHtml(home: string, entry: SichaEntry) {
         <h1 class="font-serif text-3xl font-semibold">${escape(d.name)} <span lang="he" dir="rtl">${escape(sicha.title)}</span></h1>
         <p class="mt-2">${d.place} · ${d.length}</p>
         <p class="mt-4">${escape(summary ?? `Learn it here with ${d.offers}.`)}</p>
-        <p class="mt-4"><a class="underline" href="${pdfUrl(sicha)}">The original (PDF)</a> · <a class="underline" href="${escape(dachUrl(sicha, volId))}">AI summary on Dach</a>${english ? ` · <a class="underline" href="${escape(english)}">${d.hasShiur ? 'English translation and shiur' : 'English translation'}</a>` : ''}</p>
+        <p class="mt-4"><a class="underline" href="${pdfUrl(sicha)}">The original (PDF)</a> · <a class="underline" href="${escape(dachUrl(sicha, volId))}">AI summary on Dach</a>${english ? ` · <a class="underline" href="${escape(english)}">${d.hasShiur ? 'English translation and shiur' : 'English translation'}</a>` : ''}${d.shiur ? ` · <a class="underline" href="${escape(d.shiur)}">Audio shiur</a>` : ''}</p>
         <p class="mt-4">${[d.previous, d.next].filter((e) => e !== null).map(link).join(' · ')}</p>
         ${d.more.length ? `<h2 class="mt-6 font-semibold">More sichos on ${escape(d.bookName)}</h2><ul>${d.more.map((e) => `<li>${link(e)}</li>`).join('')}</ul>` : ''}
         <p class="mt-6"><a class="underline" href="/">All of Likkutei Sichos, on your own bookshelf</a></p>
