@@ -30,7 +30,10 @@ export default function WelcomeScreen({ initialMode, onBack, error }: Props) {
             <span className="text-[#0B1F3A]">learning journey</span>
           </h1>
           <p className="text-[#4a3f30] text-base sm:text-lg leading-relaxed max-w-md">
-            Everything you need to learn Likkutei Sichos you'll find here: the original PDFs, audio shiurim, English translations and AI summaries. Check off each sicha on your own bookshelf and watch your progress grow across all 39 volumes.
+            Everything you need to learn Likkutei Sichos you'll find here: the original PDFs, audio shiurim, English translations and AI summaries.
+          </p>
+          <p className="text-[#4a3f30] text-base sm:text-lg leading-relaxed max-w-md mt-7">
+            Track what you learn on your own bookshelf and see your progress across all 39 volumes, bookmark when you stop in the middle, and favorite the most special ones!
           </p>
           <div className="mt-8 flex items-center gap-6 text-sm text-[#4a3f30]">
             <div className="flex items-center gap-2">

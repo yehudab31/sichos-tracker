@@ -28,6 +28,9 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
             <p className="mt-0.5">© {new Date().getFullYear()} My Sichos Tracker</p>
           </div>
         </div>
+        <p className="mt-8 pt-5 border-t border-white/10 text-center text-xs text-white/60">
+          Created by <span className="font-medium text-white/90">browns.dev</span>
+        </p>
       </div>
     </footer>
   );
