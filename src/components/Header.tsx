@@ -5,6 +5,8 @@ import type { User } from '@supabase/supabase-js';
 import logo from '../assets/logo.png';
 import { HapticButton } from './Haptic';
 
+const SITE_URL = 'https://sichos-tracker.vercel.app/';
+
 export type AppView = 'shelf' | 'favorites' | 'bookmarks';
 
 interface Props {
@@ -23,15 +25,18 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
     await supabase.auth.signOut();
   }
 
+  // Phones open their own share window; computers copy the link
   async function handleShare() {
-    if (!user) return;
-    const url = `${window.location.origin}?share=${user.id}`;
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ title: 'My Sichos Tracker', url: SITE_URL }).catch(() => { /* closed without sharing */ });
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(SITE_URL);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt('Copy your share link:', url);
+      window.prompt('Copy the link:', SITE_URL);
     }
   }
 
@@ -100,7 +105,8 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
                     ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
                     : 'text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A]'
                 }`}
-                title="Copy shareable link"
+                title="Share My Sichos Tracker"
+                aria-label="Share My Sichos Tracker"
               >
                 {copied ? <Check size={13} /> : <Share2 size={13} />}
                 <span className="hidden sm:inline">{copied ? 'Copied!' : 'Share'}</span>

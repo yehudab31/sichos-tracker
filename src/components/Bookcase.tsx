@@ -128,11 +128,11 @@ interface Props {
   hint: string;
   /** Sichos found by a search; books without any are dimmed */
   matchingIds?: Set<string> | null;
-  /** Left out on a shared link, where the books are only for looking at */
+  /** Without it the books are only for looking at */
   onOpen?: (book: Book) => void;
 }
 
-/** The wooden bookcase, on the home page and on shared links */
+/** The wooden bookcase */
 export default function Bookcase({ view, onViewChange, learned, hint, matchingIds, onOpen }: Props) {
   const books = BOOKS[view];
 

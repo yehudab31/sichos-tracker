@@ -8,7 +8,6 @@ import GuestBanner from './components/GuestBanner';
 import type { AuthMode } from './components/AuthForm';
 import ImportPrompt from './components/ImportPrompt';
 import AdminStats from './components/AdminStats';
-import ShareView from './components/ShareView';
 import StarsPanel from './components/StarsPanel';
 import { useLearnedState, hasLocalProgress, clearLocalProgress, importLocalProgressToSupabase } from './hooks/useLearnedState';
 import { useAuth } from './hooks/useAuth';
@@ -22,17 +21,12 @@ import { useAppUpdate } from './hooks/useAppUpdate';
 import { Loader2, WifiOff } from 'lucide-react';
 import { HapticButton, HapticLink } from './components/Haptic';
 
-function getShareUserId(): string | null {
-  return new URLSearchParams(window.location.search).get('share');
+// Links from the old "share my progress" button now open the regular home page
+if (new URLSearchParams(window.location.search).has('share')) {
+  window.history.replaceState(null, '', window.location.pathname);
 }
 
 function App() {
-  const shareUserId = getShareUserId();
-  if (shareUserId) return <ShareView userId={shareUserId} />;
-  return <MainApp />;
-}
-
-function MainApp() {
   const { user, loading: authLoading } = useAuth();
   const [learned, toggle, progressLoading] = useLearnedState(user);
   const { favorites, bookmarks, toggleFavorite, toggleBookmark } = useSichaStars(user);

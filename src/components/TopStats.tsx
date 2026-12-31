@@ -5,7 +5,6 @@ import type { LearnedMap } from '../hooks/useLearnedState';
 interface Props {
   volumes: Volume[];
   learned: LearnedMap;
-  title?: string;
 }
 
 function StatCard({ icon, label, value, sub, done, total, accent }: {
@@ -36,7 +35,7 @@ function StatCard({ icon, label, value, sub, done, total, accent }: {
   );
 }
 
-export default function TopStats({ volumes, learned, title = 'Your Progress' }: Props) {
+export default function TopStats({ volumes, learned }: Props) {
   const allSichos     = volumes.flatMap(v => v.sichos);
   const totalSichos   = allSichos.length;
   const totalPages    = allSichos.reduce((s, x) => s + x.pageCount, 0);
@@ -48,7 +47,7 @@ export default function TopStats({ volumes, learned, title = 'Your Progress' }: 
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4">
-      <h2 className="text-lg font-semibold text-[#1c1610] tracking-tight mb-6">{title}</h2>
+      <h2 className="text-lg font-semibold text-[#1c1610] tracking-tight mb-6">Your Progress</h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
         <StatCard icon={<BookMarked size={16} />} label="Sichos"  value={learnedSichos}              sub={`of ${totalSichos.toLocaleString()}`} done={learnedSichos} total={totalSichos} />
