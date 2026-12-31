@@ -14,14 +14,15 @@ export function vibrate(ms: number) {
 /**
  * iPhone/iPad only: an invisible switch laid over a control. Since iOS 26.5 only a
  * real tap on the switch ticks, so it has to receive the tap itself and pass it on.
- * The parent must be positioned. Renders nothing on other devices.
+ * It is clipped to the control, as the native switch is wider than a small icon and
+ * would otherwise widen the page. The parent must be positioned. Renders nothing on other devices.
  */
 export default function HapticTap({ onTap }: { onTap: () => void }) {
   const [enabled] = useState(needsSwitch);
   if (!enabled) return null;
 
   return (
-    <label aria-hidden="true" onClick={onTap} className="absolute inset-0 z-20 cursor-pointer select-none">
+    <label aria-hidden="true" onClick={onTap} className="absolute inset-0 z-20 overflow-hidden cursor-pointer select-none">
       <input
         type="checkbox"
         {...{ switch: '' }}
