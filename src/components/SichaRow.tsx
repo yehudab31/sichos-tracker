@@ -1,18 +1,19 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
-import { BookOpen, Bookmark, FileText, Languages, Star } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronLeft, FileText, Languages, Star } from 'lucide-react';
 import type { Sicha } from '../data/sampleData';
 import { runsAsApp } from '../lib/install';
 import { dachUrl, englishUrl, pdfUrl } from '../lib/sichaLinks';
 import { animateSlime } from '../lib/slimeFill';
 import { HapticLink } from './Haptic';
 import HapticTap, { vibrate } from './HapticTap';
+import SichaLink from './SichaLink';
 import Tooltip from './Tooltip';
 
 interface PdfProps { url: string; title: string; onClose: () => void }
 
 // Loaded only when needed. A missing file (no internet, or a newer version was
 // published while the app stayed open) must not take the whole page down.
-const PdfViewer = lazy<ComponentType<PdfProps>>(() => import('./PdfViewer').catch(() => ({ default: PdfUnavailable })));
+export const PdfViewer = lazy<ComponentType<PdfProps>>(() => import('./PdfViewer').catch(() => ({ default: PdfUnavailable })));
 
 function PdfUnavailable({ onClose }: PdfProps) {
   useEffect(() => {
@@ -81,13 +82,13 @@ export default function SichaRow({
       <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
       <div className="flex items-center gap-2 pb-2.5 border-b border-[#4a3f30]/10">
-      <div data-press="card" className="relative flex flex-1 min-w-0 items-center gap-1.5">
+      <div data-press="card" className="relative flex-shrink-0 -my-1 -ms-2">
       <button
         onClick={handleToggle}
         role="checkbox"
         aria-checked={isLearned}
         aria-label={`Learned: ${sicha.title}`}
-        className="relative z-10 flex-shrink-0 p-1 -m-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40"
+        className="flex h-11 w-11 items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40"
       >
         <span
           className={`learned-box ${isLearned ? 'is-learned' : ''} ${bounce ? 'is-bouncing' : ''}`}
@@ -99,19 +100,22 @@ export default function SichaRow({
         </span>
       </button>
 
-      {/* Title + pageRef */}
-      <button onClick={handleToggle} tabIndex={-1} className="flex-1 min-w-0 text-right mr-1.5" dir="rtl">
+      <HapticTap onTap={handleToggle} />
+      </div>
+
+      {/* Title + pageRef: opens the sicha's own page */}
+      <div data-press="card" className="flex flex-1 min-w-0">
+      <SichaLink id={sicha.id} outer="flex-1 min-w-0" className="flex-1 min-w-0 text-right rounded-lg" dir="rtl">
         <div className={`text-lg leading-snug font-semibold font-hebrew transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
           {sicha.title}
+          <ChevronLeft size={15} aria-hidden="true" className="inline-block ms-1 text-[#b8ab93]" />
         </div>
         <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#8f8577]">
           {sicha.pageRef && <><span className="font-hebrew text-[13px]">{sicha.pageRef}</span><span aria-hidden="true">·</span></>}
           <bdi dir="ltr">{sicha.pageCount} {sicha.pageCount === 1 ? 'page' : 'pages'}</bdi>
           {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-hebrew">{volLabel}</span>}
         </div>
-      </button>
-
-      <HapticTap onTap={handleToggle} />
+      </SichaLink>
       </div>
 
       <div dir="ltr" className="flex flex-shrink-0 -ml-2">

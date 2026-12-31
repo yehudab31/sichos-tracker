@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { GOOGLE_CLIENT_ID, SITE_URL } from './site';
+import { sichaIdFromPath } from './sichaPage';
 
 // Google names the address it returns to ("continue to ..."). Going through
 // Supabase shows Supabase's address, so here Google returns straight to this
@@ -26,7 +27,7 @@ export async function startGoogleLogin(): Promise<string | null> {
   try {
     const nonce = randomText();
     const state = randomText();
-    localStorage.setItem(KEY, JSON.stringify({ nonce, state }));
+    localStorage.setItem(KEY, JSON.stringify({ nonce, state, path: window.location.pathname }));
     window.location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
       redirect_uri: SITE_URL,
@@ -48,8 +49,10 @@ async function finish(): Promise<string | null> {
   const params = new URLSearchParams(window.location.hash.slice(1));
   window.history.replaceState(null, '', window.location.pathname);
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { nonce: string; state: string } | null;
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { nonce: string; state: string; path?: string } | null;
     localStorage.removeItem(KEY);
+    // Google always returns to the home page; go on to the sicha they logged in from
+    if (saved?.path && sichaIdFromPath(saved.path)) window.history.replaceState(null, '', saved.path);
     if (params.get('error') === 'access_denied') return null; // they pressed Cancel
     const token = params.get('id_token');
     if (!token || !saved || saved.state !== params.get('state')) return FAILED;

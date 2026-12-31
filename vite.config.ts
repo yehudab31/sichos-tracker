@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { sichaFiles } from './src/lib/sichaHtml';
 
 // Publishes src/sw.js as /sw.js with the list of built files it should keep offline
 function serviceWorker(): Plugin {
@@ -25,9 +26,24 @@ function serviceWorker(): Plugin {
   };
 }
 
+// Writes a page for every sicha, and the site map listing them all
+function sichaPages(): Plugin {
+  return {
+    name: 'sicha-pages',
+    apply: 'build',
+    writeBundle({ dir = 'dist' }) {
+      for (const { path, html } of sichaFiles(readFileSync(join(dir, 'index.html'), 'utf8'))) {
+        const file = join(dir, path);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, html);
+      }
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), serviceWorker(), sichaPages()],
   build: {
     rollupOptions: {
       input: ['index.html', 'how-it-works/index.html'],

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import Header, { type AppView } from './components/Header';
 import TopStats from './components/TopStats';
 import Bookshelf from './components/Bookshelf';
@@ -18,6 +18,8 @@ import InstallDialog from './components/InstallDialog';
 import { openInstallPrompt, useInstallWay } from './lib/install';
 import { googleReturn } from './lib/googleLogin';
 import { hadAccountAtOldAddress, newAddress, showMovedNotice } from './lib/moved';
+import SichaPage from './components/SichaPage';
+import { goToShelf, useSichaRoute } from './hooks/useSichaRoute';
 import { useOnline } from './hooks/useOnline';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import { Loader2, WifiOff } from 'lucide-react';
@@ -26,6 +28,31 @@ import { HapticButton, HapticLink } from './components/Haptic';
 // Links from the old "share my progress" button now open the regular home page
 if (new URLSearchParams(window.location.search).has('share')) {
   window.history.replaceState(null, '', window.location.pathname);
+}
+
+/**
+ * The bookshelf stays in place, hidden, while a sicha's page is open. Coming back
+ * puts both the page and an open book's list where they were.
+ */
+function useShelfPosition(away: boolean) {
+  const spots = useRef(new Map<HTMLElement, number>());
+
+  // Noted while scrolling, because a hidden list has already lost its place
+  useEffect(() => {
+    if (away) return;
+    const kept = spots.current;
+    kept.clear();
+    document.querySelectorAll<HTMLElement>('.sicha-list').forEach((list) => kept.set(list, list.scrollTop));
+    const note = ({ target }: Event) => {
+      if (target instanceof HTMLElement && target.matches('.sicha-list') && target.clientHeight) kept.set(target, target.scrollTop);
+    };
+    document.addEventListener('scroll', note, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', note, { capture: true });
+  }, [away]);
+
+  useLayoutEffect(() => {
+    if (!away) spots.current.forEach((top, list) => { list.scrollTop = top; });
+  }, [away]);
 }
 
 function App() {
@@ -38,6 +65,9 @@ function App() {
   const [importError, setImportError] = useState('');
   const [view, setView] = useState<AppView>('shelf');
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+
+  const openedSicha = useSichaRoute();
+  useShelfPosition(openedSicha !== null);
 
   const [signingIn, setSigningIn] = useState(googleReturn !== null);
   const [googleError, setGoogleError] = useState('');
@@ -85,6 +115,7 @@ function App() {
   }
 
   function changeView(next: AppView) {
+    goToShelf();
     setAuthMode(null);
     setView(next);
   }
@@ -135,6 +166,7 @@ function App() {
         {user || !authMode ? (
           <>
             {!user && <GuestBanner moved={hadAccountAtOldAddress} onSignUp={() => openAuth('signup')} onLogin={() => openAuth('login')} />}
+            <div hidden={openedSicha !== null}>
             {!user && view === 'shelf' && (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
                 <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Your Likkutei Sichos journey</h1>
@@ -182,9 +214,17 @@ function App() {
                 )}
               </>
             )}
+            </div>
+            {openedSicha && (
+              <SichaPage
+                key={openedSicha.sicha.id} entry={openedSicha} ready={!progressLoading}
+                isLearned={!!learned[openedSicha.sicha.id]} isFav={!!favorites[openedSicha.sicha.id]} isBook={!!bookmarks[openedSicha.sicha.id]}
+                onToggle={toggle} onToggleFavorite={toggleFavorite} onToggleBookmark={toggleBookmark}
+              />
+            )}
           </>
         ) : (
-          <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} error={googleError} />
+          <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} backLabel={openedSicha ? 'Back to the sicha' : 'Back to bookshelf'} error={googleError} />
         )}
       </main>
       <Footer onInstall={onInstall} />

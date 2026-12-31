@@ -39,6 +39,8 @@ self.addEventListener('fetch', (event) => {
   } else if (request.mode === 'navigate') {
     const page = url.pathname.replace(/\/+$/, '') || '/';
     if (PAGES.includes(page)) event.respondWith(latestPage(event, page));
+    // The app shows any sicha's page by its address, so the saved home page can stand in
+    else if (/^\/sicha\/\d+-\d+$/.test(page)) event.respondWith(fetch(request).catch(() => caches.match('/')));
   } else if (ASSETS.includes(url.pathname) || url.pathname.startsWith('/assets/')) {
     event.respondWith(savedFirst(request));
   } else if (url.pathname === '/favicon.png') {

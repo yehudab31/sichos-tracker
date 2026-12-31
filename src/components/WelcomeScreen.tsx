@@ -5,10 +5,11 @@ import { HapticButton } from './Haptic';
 interface Props {
   initialMode: AuthMode;
   onBack: () => void;
+  backLabel: string;
   error?: string;
 }
 
-export default function WelcomeScreen({ initialMode, onBack, error }: Props) {
+export default function WelcomeScreen({ initialMode, onBack, backLabel, error }: Props) {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
       <HapticButton
@@ -16,7 +17,7 @@ export default function WelcomeScreen({ initialMode, onBack, error }: Props) {
         outer="mb-8" className="flex items-center gap-1.5 text-sm font-medium text-[#0B1F3A] hover:underline"
       >
         <ArrowLeft size={14} />
-        Back to bookshelf
+        {backLabel}
       </HapticButton>
       <div className="grid md:grid-cols-2 gap-12 items-center">
         {/* Left — info */}
