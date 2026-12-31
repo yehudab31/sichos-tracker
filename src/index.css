@@ -402,3 +402,13 @@
     transform: none !important;
   }
 }
+
+/* Safari's floating toolbar shows what lies below a full-height panel, so the
+   panel's color carries on underneath it instead of the page behind */
+.below-toolbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8rem;
+  background: #f7f3ed;
+}

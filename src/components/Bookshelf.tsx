@@ -130,8 +130,8 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div className="fixed inset-x-0 top-0 -bottom-32 bg-black/40 z-40 backdrop-blur-sm" onClick={onClose} />
+      <div className="below-toolbar fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
             <h2 className="text-lg font-semibold text-[#1c1610] font-hebrew">{book.name}</h2>

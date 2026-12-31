@@ -90,7 +90,7 @@ export default function PdfViewer({ url, title, onClose }: { url: string; title:
   }, [url, title]);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[70] flex flex-col bg-[#eee8de]">
+    <div role="dialog" aria-modal="true" aria-label={title} className="below-toolbar fixed inset-0 z-[70] flex flex-col bg-[#eee8de]">
       <div
         className="flex items-center justify-between gap-3 border-b border-[#ddd4c0] bg-white px-4 pb-2"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}
