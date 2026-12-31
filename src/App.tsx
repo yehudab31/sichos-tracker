@@ -16,6 +16,8 @@ import { SAMPLE_VOLUMES } from './data/sampleData';
 import InstallStrip from './components/InstallStrip';
 import InstallDialog from './components/InstallDialog';
 import { openInstallPrompt, useInstallWay } from './lib/install';
+import { googleReturn } from './lib/googleLogin';
+import { hadAccountAtOldAddress, newAddress, showMovedNotice } from './lib/moved';
 import { useOnline } from './hooks/useOnline';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import { Loader2, WifiOff } from 'lucide-react';
@@ -36,6 +38,19 @@ function App() {
   const [importError, setImportError] = useState('');
   const [view, setView] = useState<AppView>('shelf');
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+
+  const [signingIn, setSigningIn] = useState(googleReturn !== null);
+  const [googleError, setGoogleError] = useState('');
+
+  useEffect(() => {
+    void googleReturn?.then((error) => {
+      if (error) {
+        setGoogleError(error);
+        setAuthMode('login');
+      }
+      setSigningIn(false);
+    });
+  }, []);
 
   const [showInstall, setShowInstall] = useState(false);
   const installWay = useInstallWay();
@@ -75,6 +90,7 @@ function App() {
   }
 
   function openAuth(mode: AuthMode) {
+    setGoogleError('');
     setAuthMode(mode);
     window.scrollTo(0, 0);
   }
@@ -85,7 +101,7 @@ function App() {
   }
   const onInstall = installWay ? handleInstall : undefined;
 
-  if (authLoading) {
+  if (authLoading || signingIn) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#faf8f4]">
         <Loader2 size={28} className="animate-spin text-[#0B1F3A]" />
@@ -97,6 +113,12 @@ function App() {
     <div className="min-h-screen flex flex-col bg-[#faf8f4]">
       <Header user={user} view={view} onViewChange={changeView} onLogin={() => openAuth('login')} onInstall={onInstall} />
       {onInstall && <InstallStrip onInstall={onInstall} />}
+      {showMovedNotice && (
+        <div role="status" className="flex items-center justify-center gap-3 bg-[#0B1F3A] px-4 py-2 text-sm text-white">
+          <span>We've moved to sichos.browns.dev. Open it, then add it to your home screen again.</span>
+          <HapticLink href={newAddress()} target="_blank" rel="noopener" outer="flex-shrink-0" className="rounded-lg bg-white px-3 py-1.5 font-medium text-[#0B1F3A]">Open</HapticLink>
+        </div>
+      )}
       {updateReady && (
         <div role="status" className="flex items-center justify-center gap-3 bg-[#0B1F3A] px-4 py-2 text-sm text-white">
           A new version is ready
@@ -112,11 +134,11 @@ function App() {
       <main className="flex-1">
         {user || !authMode ? (
           <>
-            {!user && <GuestBanner onSignUp={() => openAuth('signup')} />}
+            {!user && <GuestBanner moved={hadAccountAtOldAddress} onSignUp={() => openAuth('signup')} onLogin={() => openAuth('login')} />}
             {!user && view === 'shelf' && (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-                <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Track the Likkutei Sichos you've learned</h1>
-                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes. <HapticLink href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</HapticLink></p>
+                <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Everything you need to learn Likkutei Sichos</h1>
+                <p className="text-[#4a3f30] mt-2">PDFs of the original, audio shiurim, English translations and AI summaries, all in one place. Track what you learn on your own bookshelf and see your progress across all 39 volumes. <HapticLink href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</HapticLink></p>
               </div>
             )}
             {showImport && user && (
@@ -161,7 +183,7 @@ function App() {
             )}
           </>
         ) : (
-          <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} />
+          <WelcomeScreen initialMode={authMode} onBack={() => setAuthMode(null)} error={googleError} />
         )}
       </main>
       <Footer onInstall={onInstall} />

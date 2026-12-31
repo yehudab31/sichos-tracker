@@ -4,8 +4,7 @@ import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import logo from '../assets/logo.png';
 import { HapticButton } from './Haptic';
-
-const SITE_URL = 'https://sichos-tracker.vercel.app/';
+import { SITE_URL } from '../lib/site';
 
 export type AppView = 'shelf' | 'favorites' | 'bookmarks';
 

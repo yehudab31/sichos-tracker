@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sichos-tracker.vercel.app/sitemap.xml
+Sitemap: https://sichos.browns.dev/sitemap.xml

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { startGoogleLogin } from '../lib/googleLogin';
 import { Mail, Lock, AlertCircle, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { HapticButton } from './Haptic';
 
 export type AuthMode = 'login' | 'signup';
 
-export default function AuthForm({ initialMode = 'login' }: { initialMode?: AuthMode }) {
+export default function AuthForm({ initialMode = 'login', initialError = '' }: { initialMode?: AuthMode; initialError?: string }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
   const [loading, setLoading] = useState(false);
   const [confirmationNeeded, setConfirmationNeeded] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -18,11 +19,8 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
   const handleGoogleLogin = async () => {
     setError('');
     setGoogleLoading(true);
-    const { error: err } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (err) setError(err.message);
+    const err = await startGoogleLogin();
+    if (err) setError(err);
     setGoogleLoading(false);
   };
 
@@ -32,7 +30,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
     setLoading(true);
 
     if (mode === 'signup') {
-      const { data, error: err } = await supabase.auth.signUp({ email, password });
+      const { data, error: err } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
       if (err) {
         setError(err.message);
       } else if (data.session) {

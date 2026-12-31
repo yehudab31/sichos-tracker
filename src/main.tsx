@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { leaveOldAddress } from './lib/moved';
 import { startPressFeel } from './lib/pressFeel';
 import './index.css';
 
@@ -10,6 +11,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
+void leaveOldAddress();
 startPressFeel();
 
 createRoot(document.getElementById('root')!).render(

@@ -5,9 +5,10 @@ import { HapticButton } from './Haptic';
 interface Props {
   initialMode: AuthMode;
   onBack: () => void;
+  error?: string;
 }
 
-export default function WelcomeScreen({ initialMode, onBack }: Props) {
+export default function WelcomeScreen({ initialMode, onBack, error }: Props) {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
       <HapticButton
@@ -29,7 +30,7 @@ export default function WelcomeScreen({ initialMode, onBack }: Props) {
             <span className="text-[#0B1F3A]">learning journey</span>
           </h1>
           <p className="text-[#4a3f30] text-base sm:text-lg leading-relaxed max-w-md">
-            Track every sicha across all 39 volumes. See your progress grow with page-weighted stats, streaks, and more.
+            Everything you need to learn Likkutei Sichos in one place: the original PDFs, audio shiurim, English translations and AI summaries. Check off each sicha on your own bookshelf and watch your progress grow across all 39 volumes.
           </p>
           <div className="mt-8 flex items-center gap-6 text-sm text-[#4a3f30]">
             <div className="flex items-center gap-2">
@@ -45,7 +46,7 @@ export default function WelcomeScreen({ initialMode, onBack }: Props) {
 
         {/* Right — auth form */}
         <div className="bg-white rounded-2xl border border-[#ddd4c0] p-6 sm:p-8 shadow-sm">
-          <AuthForm key={initialMode} initialMode={initialMode} />
+          <AuthForm key={initialMode} initialMode={initialMode} initialError={error} />
         </div>
       </div>
     </section>
