@@ -137,8 +137,8 @@ function App() {
             {!user && <GuestBanner moved={hadAccountAtOldAddress} onSignUp={() => openAuth('signup')} onLogin={() => openAuth('login')} />}
             {!user && view === 'shelf' && (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-                <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Everything you need to learn Likkutei Sichos</h1>
-                <p className="text-[#4a3f30] mt-2">PDFs of the original, audio shiurim, English translations and AI summaries, all in one place. Track what you learn on your own bookshelf and see your progress across all 39 volumes. <HapticLink href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</HapticLink></p>
+                <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Your Likkutei Sichos journey</h1>
+                <p className="text-[#4a3f30] mt-2">Everything you need to learn Likkutei Sichos you'll find here: the original PDFs, audio shiurim, English translations and AI summaries. Track what you learn on your own bookshelf and see your progress across all 39 volumes. <HapticLink href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</HapticLink></p>
               </div>
             )}
             {showImport && user && (
