@@ -256,7 +256,7 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
             <span className="text-xs font-semibold text-[#0B1F3A]">{percent}%</span>
           </div>
         </div>
-        <div ref={listRef} onScroll={saveScroll} className="flex-1 overflow-y-auto py-2">
+        <div ref={listRef} onScroll={saveScroll} className="sicha-list flex-1 overflow-y-auto">
           {book.entries.map(({ sicha: s, volId }) => (
             <SichaRow
               key={s.id} sicha={s} volId={volId}
@@ -364,7 +364,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
             </span>
           </div>
           {searchResults.length > 0 && (
-            <div className="max-h-96 overflow-y-auto">
+            <div className="sicha-list max-h-96 overflow-y-auto">
               {searchResults.map(({ sicha, vol }) => (
                 <SichaRow
                   key={sicha.id} sicha={sicha} volId={vol.id}

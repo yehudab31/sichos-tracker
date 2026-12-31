@@ -33,8 +33,8 @@ interface Props {
   onToggleBookmark: (id: string) => void;
 }
 
-const ACTION = 'h-10 w-6 min-[360px]:w-7 rounded-lg flex items-center justify-center transition-colors';
-const LINK = 'h-11 w-10 min-[360px]:w-[43px] rounded-xl flex flex-col items-center justify-center gap-1 border border-[#ddd4c0] bg-white text-[9.5px] leading-none font-medium text-[#0B1F3A] shadow-sm hover:bg-[#f7f3ed] hover:border-[#b8ab93] active:bg-[#efe8dc] transition-colors';
+const ACTION = 'h-10 w-6 min-[360px]:w-7 flex items-center justify-center';
+const LINK = 'sicha-button h-11 w-10 min-[360px]:w-[43px] rounded-xl flex flex-col items-center justify-center gap-1 text-[9.5px] leading-none font-medium';
 
 export default function SichaRow({
   sicha, volId, volLabel, isLearned, isFav, isBook, onToggle, onToggleFavorite, onToggleBookmark,
@@ -52,7 +52,18 @@ export default function SichaRow({
     onToggle(sicha.id);
   }
 
+  function handleFavorite() {
+    vibrate(10);
+    onToggleFavorite(sicha.id);
+  }
+
+  function handleBookmark() {
+    vibrate(10);
+    onToggleBookmark(sicha.id);
+  }
+
   function openPdf(e: MouseEvent) {
+    vibrate(10);
     if (!runsAsApp()) return; // a browser opens it in its own tab
     e.preventDefault();
     setShowPdf(true);
@@ -64,12 +75,12 @@ export default function SichaRow({
   return (
     <div
       dir="rtl"
-      className={`relative isolate flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-[#f0ebe3] last:border-b-0 transition-colors ${isLearned ? '' : 'hover:bg-[#f7f3ed]'}`}
+      className="sicha-card relative isolate flex items-center gap-2 px-2.5 sm:px-3.5 py-2.5"
     >
       {/* Navy shading that spreads across the line from the checkbox */}
       <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
-      <div className="relative flex flex-1 min-w-0 items-center gap-1.5">
+      <div data-press="card" className="relative flex flex-1 min-w-0 items-center gap-1.5">
       <button
         onClick={handleToggle}
         role="checkbox"
@@ -110,18 +121,18 @@ export default function SichaRow({
 
       <div dir="ltr" className="flex flex-shrink-0 items-center gap-1">
         <Tooltip label="Summary on dach.dev">
-          <a href={dachUrl(sicha, volId)} target="_blank" rel="noopener noreferrer" aria-label="Dach.dev: summary (opens in a new tab)" className={LINK}>
+          <a data-press="button" onClick={() => vibrate(10)} href={dachUrl(sicha, volId)} target="_blank" rel="noopener noreferrer" aria-label="Dach.dev: summary (opens in a new tab)" className={LINK}>
             <BookOpen size={16} aria-hidden="true" /> Dach
           </a>
         </Tooltip>
         <Tooltip label="The original sicha">
-          <a href={pdfUrl(sicha)} onClick={openPdf} target="_blank" rel="noopener noreferrer" aria-label="PDF: the original" className={LINK}>
+          <a data-press="button" href={pdfUrl(sicha)} onClick={openPdf} target="_blank" rel="noopener noreferrer" aria-label="PDF: the original" className={LINK}>
             <FileText size={16} aria-hidden="true" /> PDF
           </a>
         </Tooltip>
         {english ? (
           <Tooltip label="Full English translation">
-            <a href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
+            <a data-press="button" onClick={() => vibrate(10)} href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
               <Languages size={16} aria-hidden="true" /> English
             </a>
           </Tooltip>
@@ -131,14 +142,20 @@ export default function SichaRow({
 
         <div className="flex">
           <Tooltip label={favLabel}>
-            <button onClick={() => onToggleFavorite(sicha.id)} aria-label={favLabel} className={`${ACTION} hover:bg-[#fff8e1]`}>
+            <span data-press="icon" className="sicha-icon relative text-amber-400">
+            <button onClick={handleFavorite} aria-label={favLabel} className={ACTION}>
               <Star size={17} className={isFav ? 'text-amber-400' : 'text-[#b8ab93]'} fill={isFav ? '#fbbf24' : 'none'} />
             </button>
+            <HapticTap onTap={handleFavorite} />
+            </span>
           </Tooltip>
           <Tooltip label={bookLabel}>
-            <button onClick={() => onToggleBookmark(sicha.id)} aria-label={bookLabel} className={`${ACTION} hover:bg-[#e8f4ff]`}>
+            <span data-press="icon" className="sicha-icon relative text-blue-400">
+            <button onClick={handleBookmark} aria-label={bookLabel} className={ACTION}>
               <Bookmark size={17} className={isBook ? 'text-blue-400' : 'text-[#b8ab93]'} fill={isBook ? '#60a5fa' : 'none'} />
             </button>
+            <HapticTap onTap={handleBookmark} />
+            </span>
           </Tooltip>
         </div>
       </div>

@@ -73,6 +73,7 @@ export default function StarsPanel({
                   {sichosList.length} sicha{sichosList.length !== 1 ? 's' : ''}
                 </span>
               </div>
+              <div className="sicha-list">
               {sichosList.map(({ sicha }) => (
                 <SichaRow
                   key={sicha.id} sicha={sicha} volId={vol.id}
@@ -80,6 +81,7 @@ export default function StarsPanel({
                   onToggle={onToggleLearned} onToggleFavorite={toggleFavorite} onToggleBookmark={toggleBookmark}
                 />
               ))}
+              </div>
             </div>
           ))}
         </div>
