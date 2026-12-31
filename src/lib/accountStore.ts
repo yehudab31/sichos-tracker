@@ -131,14 +131,14 @@ function sendPending(userId: string): Promise<void> {
 }
 
 /** Every row, a page at a time, or null if a request failed. */
-export async function fetchRows(userId: string, table: MarkTable) {
+export async function fetchRows(userId: string, table: MarkTable, client = supabase) {
   const rows: { sicha_id: string; type?: string }[] = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const to = from + PAGE_SIZE - 1;
     const { data, error } = table === 'learned'
-      ? await supabase.from('user_sicha_progress').select('sicha_id')
+      ? await client.from('user_sicha_progress').select('sicha_id')
           .eq('user_id', userId).eq('learned', true).order('sicha_id').range(from, to)
-      : await supabase.from('user_sicha_stars').select('sicha_id, type')
+      : await client.from('user_sicha_stars').select('sicha_id, type')
           .eq('user_id', userId).order('sicha_id').order('type').range(from, to);
     if (error || !data) return null;
     rows.push(...data);

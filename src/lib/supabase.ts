@@ -16,3 +16,9 @@ export function getStoredUser(): User | null {
     return null;
   }
 }
+
+// Shared links are readable by logged-out visitors only, so someone logged in to
+// their own account has to open a friend's link as a visitor too.
+export const createVisitorClient = () => createClient(url, import.meta.env.VITE_SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'sichos-visitor' },
+});

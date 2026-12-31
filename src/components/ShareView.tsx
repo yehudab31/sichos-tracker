@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import logo from '../assets/logo.png';
 import { fetchRows } from '../lib/accountStore';
+import { createVisitorClient } from '../lib/supabase';
 import { SAMPLE_VOLUMES } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import { useShelfView } from '../hooks/useShelfView';
@@ -20,7 +21,7 @@ export default function ShareView({ userId }: Props) {
   const [view, changeView]    = useShelfView();
 
   useEffect(() => {
-    fetchRows(userId, 'learned').catch(() => null).then((rows) => {
+    fetchRows(userId, 'learned', createVisitorClient()).catch(() => null).then((rows) => {
       if (rows) setLearned(Object.fromEntries(rows.map((row) => [row.sicha_id, true])));
       else setError('Could not load progress.');
       setLoading(false);
