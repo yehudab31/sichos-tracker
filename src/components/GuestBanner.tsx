@@ -1,4 +1,5 @@
 import { AlertCircle } from 'lucide-react';
+import { HapticButton } from './Haptic';
 
 interface Props {
   onSignUp: () => void;
@@ -12,12 +13,12 @@ export default function GuestBanner({ onSignUp }: Props) {
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5 sm:mt-0 text-amber-700" />
           <span>You're not logged in. Your progress can be lost. Create a free account to keep it.</span>
         </p>
-        <button
+        <HapticButton
           onClick={onSignUp}
-          className="flex-shrink-0 text-sm font-medium text-white bg-[#0B1F3A] px-4 py-2 rounded-lg hover:bg-[#162d4f] transition-colors"
+          outer="flex-shrink-0" className="text-sm font-medium text-white bg-[#0B1F3A] px-4 py-2 rounded-lg hover:bg-[#162d4f] transition-colors"
         >
           Create free account
-        </button>
+        </HapticButton>
       </div>
     </div>
   );

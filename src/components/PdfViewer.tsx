@@ -4,6 +4,7 @@ import { Download, Share, X } from 'lucide-react';
 import { getDocument, GlobalWorkerOptions, type PDFDocumentLoadingTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { isApplePhone } from '../lib/install';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import { HapticButton } from './Haptic';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -94,13 +95,13 @@ export default function PdfViewer({ url, title, onClose }: { url: string; title:
         className="flex items-center justify-between gap-3 border-b border-[#ddd4c0] bg-white px-4 pb-2"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}
       >
-        <button ref={closeRef} onClick={() => history.back()} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed]">
+        <HapticButton ref={closeRef} onClick={() => history.back()} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed]">
           <X size={18} /> Close
-        </button>
+        </HapticButton>
         <span dir="rtl" className="min-w-0 flex-1 truncate text-center font-hebrew text-base font-semibold text-[#1c1610]">{title}</span>
-        <button onClick={() => file && saveFile(file)} disabled={!file} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed] disabled:opacity-40">
+        <HapticButton onClick={() => file && saveFile(file)} disabled={!file} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed] disabled:opacity-40">
           <SaveIcon size={18} /> Save
-        </button>
+        </HapticButton>
       </div>
       <div className="flex-1 overflow-auto p-2">
         {pages.map((src, i) => (

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import logo from '../assets/logo.png';
+import { HapticButton } from './Haptic';
 
 export type AppView = 'shelf' | 'favorites' | 'bookmarks';
 
@@ -40,7 +41,7 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
         <div className="flex items-center justify-between h-16">
 
           {/* Logo — clicking returns to shelf */}
-          <button
+          <HapticButton
             onClick={() => onViewChange('shelf')}
             className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity"
           >
@@ -49,23 +50,23 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               <span className="text-[#1c1610] font-semibold text-base sm:text-lg leading-tight tracking-tight block">My Sichos Tracker</span>
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase leading-tight">Likkutei Sichos</span>
             </div>
-          </button>
+          </HapticButton>
 
             <nav className="flex items-center gap-2">
               {user && <span className="hidden lg:block text-xs text-[#4a3f30] truncate max-w-[160px] mr-1">{user.email}</span>}
 
               {onInstall && (
-                <button
+                <HapticButton
                   onClick={onInstall}
-                  className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-all duration-150"
+                  outer="hidden sm:flex" className="flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border text-[#4a3f30] border-[#ddd4c0] hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-all duration-150"
                 >
                   <MonitorDown size={13} />
                   Use as app
-                </button>
+                </HapticButton>
               )}
 
               {/* Favorites tab */}
-              <button
+              <HapticButton
                 onClick={() => onViewChange(view === 'favorites' ? 'shelf' : 'favorites')}
                 className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-150 ${
                   view === 'favorites'
@@ -75,10 +76,10 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               >
                 <Star size={12} fill={view === 'favorites' ? '#d97706' : 'none'} />
                 <span className="hidden sm:inline">Favorites</span>
-              </button>
+              </HapticButton>
 
               {/* Bookmarks tab */}
-              <button
+              <HapticButton
                 onClick={() => onViewChange(view === 'bookmarks' ? 'shelf' : 'bookmarks')}
                 className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-150 ${
                   view === 'bookmarks'
@@ -88,11 +89,11 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               >
                 <Bookmark size={12} fill={view === 'bookmarks' ? '#3b82f6' : 'none'} />
                 <span className="hidden sm:inline">Bookmarks</span>
-              </button>
+              </HapticButton>
 
               {user ? (<>
               {/* Share */}
-              <button
+              <HapticButton
                 onClick={handleShare}
                 className={`flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition-all duration-200 ${
                   copied
@@ -103,23 +104,23 @@ export default function Header({ user, view, onViewChange, onLogin, onInstall }:
               >
                 {copied ? <Check size={13} /> : <Share2 size={13} />}
                 <span className="hidden sm:inline">{copied ? 'Copied!' : 'Share'}</span>
-              </button>
+              </HapticButton>
 
               {/* Log out */}
-              <button
+              <HapticButton
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 text-sm font-medium text-[#4a3f30] hover:text-red-600 transition-colors ml-1"
+                outer="ml-1" className="flex items-center gap-1.5 text-sm font-medium text-[#4a3f30] hover:text-red-600 transition-colors"
               >
                 <LogOut size={14} />
                 <span className="hidden sm:inline">Log Out</span>
-              </button>
+              </HapticButton>
               </>) : (
-                <button
+                <HapticButton
                   onClick={onLogin}
-                  className="text-sm font-medium text-white bg-[#0B1F3A] px-3 py-1.5 rounded-lg hover:bg-[#162d4f] transition-colors whitespace-nowrap ml-1"
+                  outer="ml-1" className="text-sm font-medium text-white bg-[#0B1F3A] px-3 py-1.5 rounded-lg hover:bg-[#162d4f] transition-colors whitespace-nowrap"
                 >
                   Log In
-                </button>
+                </HapticButton>
               )}
             </nav>
         </div>

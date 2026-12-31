@@ -4,6 +4,7 @@ import logo from '../assets/logo.png';
 import { fetchRows } from '../lib/accountStore';
 import { SAMPLE_VOLUMES } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
+import { HapticLink } from './Haptic';
 
 interface Props {
   userId: string;
@@ -46,9 +47,9 @@ export default function ShareView({ userId }: Props) {
               <span className="hidden sm:block text-[10px] text-[#4a3f30] tracking-widest uppercase ml-0.5">Shared Progress</span>
             </div>
           </div>
-          <a href="/" className="text-sm font-medium text-[#0B1F3A] hover:underline">
+          <HapticLink href="/" className="text-sm font-medium text-[#0B1F3A] hover:underline">
             Start tracking →
-          </a>
+          </HapticLink>
         </div>
       </header>
 
@@ -104,7 +105,7 @@ export default function ShareView({ userId }: Props) {
                 <div className="mt-0 rounded-sm" style={{ height: 10, background: 'linear-gradient(180deg, #c8b89a 0%, #a89070 100%)', boxShadow: '0 3px 8px rgba(0,0,0,0.18)' }} />
               </div>
               <div className="px-6 pb-5">
-                <p className="text-xs text-[#4a3f30]/50 text-center">Read-only view · <a href="/" className="underline hover:text-[#0B1F3A]">Create your own tracker</a></p>
+                <p className="text-xs text-[#4a3f30]/50 text-center">Read-only view · <HapticLink href="/" className="underline hover:text-[#0B1F3A]">Create your own tracker</HapticLink></p>
               </div>
             </div>
           </>

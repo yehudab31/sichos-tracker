@@ -8,7 +8,10 @@ export function startPressFeel() {
 
   document.addEventListener('pointerdown', (event) => {
     release?.();
-    const element = (event.target as Element).closest?.<HTMLElement>('[data-press]');
+    const target = event.target as Element;
+    // On iPhones a haptic layer (HapticTap) lies over the control and gets the touch
+    const element = target.closest?.<HTMLElement>('[data-press]')
+      ?? target.closest?.('label')?.parentElement?.querySelector<HTMLElement>(':scope > [data-press]');
     if (!element || event.button !== 0) return;
 
     let shownAt = 0;

@@ -7,6 +7,7 @@ import { BOOKS, HEB_NUMS, pageProgress, type Book, type ShelfView } from '../lib
 import type { Volume, Sicha } from '../data/sampleData';
 import type { LearnedMap } from '../hooks/useLearnedState';
 import type { StarsMap } from '../hooks/useSichaStars';
+import { HapticButton } from './Haptic';
 
 interface Props {
   volumes: Volume[];
@@ -244,9 +245,9 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
             {book.isParsha && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-hebrew">{book.details.join(' · ')}</p>}
             <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{done} / {total} pages · {percent}% complete</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
+          <HapticButton onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
             <X size={16} />
-          </button>
+          </HapticButton>
         </div>
         <div className="px-6 py-3 border-b border-[#ddd4c0] bg-[#f7f3ed]">
           <div className="flex items-center gap-3">
@@ -350,9 +351,9 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
           className="w-full pl-9 pr-9 py-2.5 text-sm rounded-xl border border-[#ddd4c0] bg-white text-[#1c1610] placeholder:text-[#4a3f30]/40 focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]/20 focus:border-[#0B1F3A] transition-all"
         />
         {search && (
-          <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a3f30]/40 hover:text-[#4a3f30]">
+          <HapticButton onClick={() => setSearch('')} outer="absolute right-3 top-1/2 -translate-y-1/2" className="text-[#4a3f30]/40 hover:text-[#4a3f30]">
             <X size={14} />
-          </button>
+          </HapticButton>
         )}
       </div>
 

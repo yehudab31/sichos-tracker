@@ -1,4 +1,5 @@
 import { Upload, Loader2 } from 'lucide-react';
+import { HapticButton } from './Haptic';
 
 interface Props {
   onImport: () => void;
@@ -22,21 +23,21 @@ export default function ImportPrompt({ onImport, onDismiss, loading, error }: Pr
           {error && <p className="text-xs text-red-700 mt-1">{error}</p>}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button
+          <HapticButton
             onClick={onDismiss}
             disabled={loading}
             className="text-sm font-medium text-[#4a3f30] px-4 py-2 rounded-lg hover:bg-[#f7f3ed] transition-colors disabled:opacity-50"
           >
             Not now
-          </button>
-          <button
+          </HapticButton>
+          <HapticButton
             onClick={onImport}
             disabled={loading}
             className="flex items-center gap-1.5 text-sm font-medium text-white bg-[#0B1F3A] px-4 py-2 rounded-lg hover:bg-[#162d4f] transition-colors disabled:opacity-60"
           >
             {loading && <Loader2 size={14} className="animate-spin" />}
             Import
-          </button>
+          </HapticButton>
         </div>
       </div>
     </div>

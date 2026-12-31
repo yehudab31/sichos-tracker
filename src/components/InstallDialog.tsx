@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { MoreVertical, Share, PlusSquare, X } from 'lucide-react';
 import type { InstallWay } from '../lib/install';
+import { HapticButton } from './Haptic';
 
 interface Props {
   way: Exclude<InstallWay, 'prompt' | null>;
@@ -50,9 +51,9 @@ export default function InstallDialog({ way, isGuest, onSignUp, onClose }: Props
           <h2 id="install-title" className="text-lg font-semibold">
             {way === 'mac' ? 'Add My Sichos Tracker to your Dock' : 'Add My Sichos Tracker to your home screen'}
           </h2>
-          <button onClick={onClose} aria-label="Close" className="-m-2 p-2 text-[#4a3f30] hover:text-[#1c1610]">
+          <HapticButton onClick={onClose} aria-label="Close" outer="-m-2" className="p-2 text-[#4a3f30] hover:text-[#1c1610]">
             <X size={20} />
-          </button>
+          </HapticButton>
         </div>
         <ol className="mt-5 space-y-4">
           {STEPS[way].map((step, i) => (
@@ -67,7 +68,7 @@ export default function InstallDialog({ way, isGuest, onSignUp, onClose }: Props
             {isGuest ? (
               <>
                 <p>The app starts empty. To bring along the sichos you've checked off, create a free account first, then log in once in the app.</p>
-                <button onClick={onSignUp} className="mt-2 font-medium text-[#0B1F3A] underline">Create free account</button>
+                <HapticButton onClick={onSignUp} outer="mt-2" className="font-medium text-[#0B1F3A] underline">Create free account</HapticButton>
               </>
             ) : (
               <p>You'll need to log in once in the app. Your progress will be there.</p>

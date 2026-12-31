@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Mail, Lock, AlertCircle, Loader2, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { HapticButton } from './Haptic';
 
 export type AuthMode = 'login' | 'signup';
 
@@ -59,12 +60,12 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
         <p className="text-sm text-[#4a3f30] mb-6">
           We sent a confirmation link to <strong>{email}</strong>. Click the link to activate your account.
         </p>
-        <button
+        <HapticButton
           onClick={() => { setConfirmationNeeded(false); setMode('login'); }}
           className="text-sm font-medium text-[#0B1F3A] hover:underline"
         >
           Go to login
-        </button>
+        </HapticButton>
       </div>
     );
   }
@@ -73,22 +74,22 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
     <div className="max-w-sm mx-auto">
       {/* Tab toggle */}
       <div className="flex rounded-lg bg-[#f7f3ed] p-1 mb-6">
-        <button
+        <HapticButton
           onClick={() => { setMode('login'); setError(''); }}
-          className={`flex-1 text-sm font-medium py-2 rounded-md transition-colors duration-150 ${
+          outer="flex-1" className={`text-sm font-medium py-2 rounded-md transition-colors duration-150 ${
             mode === 'login' ? 'bg-white text-[#1c1610] shadow-sm' : 'text-[#4a3f30]'
           }`}
         >
           Log In
-        </button>
-        <button
+        </HapticButton>
+        <HapticButton
           onClick={() => { setMode('signup'); setError(''); }}
-          className={`flex-1 text-sm font-medium py-2 rounded-md transition-colors duration-150 ${
+          outer="flex-1" className={`text-sm font-medium py-2 rounded-md transition-colors duration-150 ${
             mode === 'signup' ? 'bg-white text-[#1c1610] shadow-sm' : 'text-[#4a3f30]'
           }`}
         >
           Sign Up
-        </button>
+        </HapticButton>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -126,15 +127,15 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
               placeholder="At least 6 characters"
               className="w-full pl-9 pr-10 py-2.5 text-sm rounded-lg border border-[#ddd4c0] bg-white text-[#1c1610] placeholder:text-[#4a3f30]/40 focus:outline-none focus:ring-2 focus:ring-[#0B1F3A]/20 focus:border-[#0B1F3A] transition-all"
             />
-            <button
+            <HapticButton
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a3f30]/50 hover:text-[#4a3f30] transition-colors"
+              outer="absolute right-3 top-1/2 -translate-y-1/2" className="text-[#4a3f30]/50 hover:text-[#4a3f30] transition-colors"
               tabIndex={-1}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
+            </HapticButton>
           </div>
         </div>
 
@@ -147,14 +148,14 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
         )}
 
         {/* Submit */}
-        <button
+        <HapticButton
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 bg-[#0B1F3A] text-white text-sm font-medium py-2.5 rounded-lg hover:bg-[#162d4f] disabled:opacity-60 transition-colors duration-150"
+          outer="w-full" className="flex items-center justify-center gap-2 bg-[#0B1F3A] text-white text-sm font-medium py-2.5 rounded-lg hover:bg-[#162d4f] disabled:opacity-60 transition-colors duration-150"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
           {mode === 'login' ? 'Log In' : 'Create Account'}
-        </button>
+        </HapticButton>
       </form>
 
       {/* Divider */}
@@ -165,11 +166,11 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
       </div>
 
       {/* Google */}
-      <button
+      <HapticButton
         type="button"
         onClick={handleGoogleLogin}
         disabled={googleLoading}
-        className="w-full flex items-center justify-center gap-2.5 border border-[#ddd4c0] bg-white text-[#1c1610] text-sm font-medium py-2.5 rounded-lg hover:bg-[#f7f3ed] disabled:opacity-60 transition-colors duration-150"
+        outer="w-full" className="flex items-center justify-center gap-2.5 border border-[#ddd4c0] bg-white text-[#1c1610] text-sm font-medium py-2.5 rounded-lg hover:bg-[#f7f3ed] disabled:opacity-60 transition-colors duration-150"
       >
         {googleLoading ? (
           <Loader2 size={16} className="animate-spin" />
@@ -183,7 +184,7 @@ export default function AuthForm({ initialMode = 'login' }: { initialMode?: Auth
           </svg>
         )}
         Continue with Google
-      </button>
+      </HapticButton>
     </div>
   );
 }

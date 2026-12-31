@@ -4,6 +4,7 @@ import type { Sicha } from '../data/sampleData';
 import { runsAsApp } from '../lib/install';
 import { dachUrl, englishUrl, pdfUrl } from '../lib/sichaLinks';
 import { animateSlime } from '../lib/slimeFill';
+import { HapticLink } from './Haptic';
 import HapticTap, { vibrate } from './HapticTap';
 import Tooltip from './Tooltip';
 
@@ -33,8 +34,8 @@ interface Props {
   onToggleBookmark: (id: string) => void;
 }
 
-const ACTION = 'h-10 w-6 min-[360px]:w-7 flex items-center justify-center';
-const LINK = 'sicha-button h-11 w-10 min-[360px]:w-[43px] rounded-xl flex flex-col items-center justify-center gap-1 text-[9.5px] leading-none font-medium';
+const ACTION = 'h-10 w-9 flex items-center justify-center';
+const LINK = 'sicha-button h-9 px-3 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-medium';
 
 export default function SichaRow({
   sicha, volId, volLabel, isLearned, isFav, isBook, onToggle, onToggleFavorite, onToggleBookmark,
@@ -63,7 +64,6 @@ export default function SichaRow({
   }
 
   function openPdf(e: MouseEvent) {
-    vibrate(10);
     if (!runsAsApp()) return; // a browser opens it in its own tab
     e.preventDefault();
     setShowPdf(true);
@@ -75,11 +75,12 @@ export default function SichaRow({
   return (
     <div
       dir="rtl"
-      className="sicha-card relative isolate flex items-center gap-2 px-2.5 sm:px-3.5 py-2.5"
+      className="sicha-card relative isolate px-3.5 pt-2.5 pb-3"
     >
       {/* Navy shading that spreads across the line from the checkbox */}
       <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
+      <div className="flex items-center gap-2 pb-2.5 border-b border-[#4a3f30]/10">
       <div data-press="card" className="relative flex flex-1 min-w-0 items-center gap-1.5">
       <button
         onClick={handleToggle}
@@ -100,64 +101,57 @@ export default function SichaRow({
 
       {/* Title + pageRef */}
       <button onClick={handleToggle} tabIndex={-1} className="flex-1 min-w-0 text-right mr-1.5" dir="rtl">
-        <div className="leading-tight">
-          <span className={`text-base font-semibold font-hebrew transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
-            {sicha.title}
-          </span>{' '}
-          <bdi dir="ltr" className="whitespace-nowrap text-[11px] text-[#a39a8c]">
-            {sicha.pageCount} {sicha.pageCount === 1 ? 'page' : 'pages'}
-          </bdi>
+        <div className={`text-lg leading-snug font-semibold font-hebrew transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
+          {sicha.title}
         </div>
-        {(sicha.pageRef || volLabel) && (
-          <div className="flex items-center gap-1.5 mt-0.5">
-            {sicha.pageRef && <span className="font-hebrew text-xs text-[#4a3f30]/60">{sicha.pageRef}</span>}
-            {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-hebrew">{volLabel}</span>}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#8f8577]">
+          {sicha.pageRef && <><span className="font-hebrew text-[13px]">{sicha.pageRef}</span><span aria-hidden="true">·</span></>}
+          <bdi dir="ltr">{sicha.pageCount} {sicha.pageCount === 1 ? 'page' : 'pages'}</bdi>
+          {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-hebrew">{volLabel}</span>}
+        </div>
       </button>
 
       <HapticTap onTap={handleToggle} />
       </div>
 
-      <div dir="ltr" className="flex flex-shrink-0 items-center gap-1">
+      <div dir="ltr" className="flex flex-shrink-0 -ml-2">
+        <Tooltip label={bookLabel}>
+          <span data-press="icon" className="sicha-icon relative text-blue-400">
+          <button onClick={handleBookmark} aria-label={bookLabel} className={ACTION}>
+            <Bookmark size={17} className={isBook ? 'text-blue-400' : 'text-[#b8ab93]'} fill={isBook ? '#60a5fa' : 'none'} />
+          </button>
+          <HapticTap onTap={handleBookmark} />
+          </span>
+        </Tooltip>
+        <Tooltip label={favLabel}>
+          <span data-press="icon" className="sicha-icon relative text-amber-400">
+          <button onClick={handleFavorite} aria-label={favLabel} className={ACTION}>
+            <Star size={17} className={isFav ? 'text-amber-400' : 'text-[#b8ab93]'} fill={isFav ? '#fbbf24' : 'none'} />
+          </button>
+          <HapticTap onTap={handleFavorite} />
+          </span>
+        </Tooltip>
+      </div>
+      </div>
+
+      <div dir="ltr" className="flex gap-2 pt-2.5">
         <Tooltip label="Summary on dach.dev">
-          <a data-press="button" onClick={() => vibrate(10)} href={dachUrl(sicha, volId)} target="_blank" rel="noopener noreferrer" aria-label="Dach.dev: summary (opens in a new tab)" className={LINK}>
-            <BookOpen size={16} aria-hidden="true" /> Dach
-          </a>
+          <HapticLink data-press="button" href={dachUrl(sicha, volId)} target="_blank" rel="noopener noreferrer" aria-label="Dach.dev: summary (opens in a new tab)" className={LINK}>
+            <BookOpen size={15} aria-hidden="true" /> Dach
+          </HapticLink>
         </Tooltip>
         <Tooltip label="The original sicha">
-          <a data-press="button" href={pdfUrl(sicha)} onClick={openPdf} target="_blank" rel="noopener noreferrer" aria-label="PDF: the original" className={LINK}>
-            <FileText size={16} aria-hidden="true" /> PDF
-          </a>
+          <HapticLink data-press="button" href={pdfUrl(sicha)} onClick={openPdf} target="_blank" rel="noopener noreferrer" aria-label="PDF: the original" className={LINK}>
+            <FileText size={15} aria-hidden="true" /> PDF
+          </HapticLink>
         </Tooltip>
-        {english ? (
+        {english && (
           <Tooltip label="Full English translation">
-            <a data-press="button" onClick={() => vibrate(10)} href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
-              <Languages size={16} aria-hidden="true" /> English
-            </a>
+            <HapticLink data-press="button" href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
+              <Languages size={15} aria-hidden="true" /> English
+            </HapticLink>
           </Tooltip>
-        ) : (
-          <span aria-hidden="true" className={`${LINK} invisible`} /> // keeps the buttons lined up
         )}
-
-        <div className="flex">
-          <Tooltip label={favLabel}>
-            <span data-press="icon" className="sicha-icon relative text-amber-400">
-            <button onClick={handleFavorite} aria-label={favLabel} className={ACTION}>
-              <Star size={17} className={isFav ? 'text-amber-400' : 'text-[#b8ab93]'} fill={isFav ? '#fbbf24' : 'none'} />
-            </button>
-            <HapticTap onTap={handleFavorite} />
-            </span>
-          </Tooltip>
-          <Tooltip label={bookLabel}>
-            <span data-press="icon" className="sicha-icon relative text-blue-400">
-            <button onClick={handleBookmark} aria-label={bookLabel} className={ACTION}>
-              <Bookmark size={17} className={isBook ? 'text-blue-400' : 'text-[#b8ab93]'} fill={isBook ? '#60a5fa' : 'none'} />
-            </button>
-            <HapticTap onTap={handleBookmark} />
-            </span>
-          </Tooltip>
-        </div>
       </div>
 
       {showPdf && (

@@ -1,5 +1,6 @@
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import AuthForm, { type AuthMode } from './AuthForm';
+import { HapticButton } from './Haptic';
 
 interface Props {
   initialMode: AuthMode;
@@ -9,13 +10,13 @@ interface Props {
 export default function WelcomeScreen({ initialMode, onBack }: Props) {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
-      <button
+      <HapticButton
         onClick={onBack}
-        className="flex items-center gap-1.5 text-sm font-medium text-[#0B1F3A] hover:underline mb-8"
+        outer="mb-8" className="flex items-center gap-1.5 text-sm font-medium text-[#0B1F3A] hover:underline"
       >
         <ArrowLeft size={14} />
         Back to bookshelf
-      </button>
+      </HapticButton>
       <div className="grid md:grid-cols-2 gap-12 items-center">
         {/* Left — info */}
         <div>

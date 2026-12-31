@@ -20,6 +20,7 @@ import { openInstallPrompt, useInstallWay } from './lib/install';
 import { useOnline } from './hooks/useOnline';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import { Loader2, WifiOff } from 'lucide-react';
+import { HapticButton, HapticLink } from './components/Haptic';
 
 function getShareUserId(): string | null {
   return new URLSearchParams(window.location.search).get('share');
@@ -105,7 +106,7 @@ function MainApp() {
       {updateReady && (
         <div role="status" className="flex items-center justify-center gap-3 bg-[#0B1F3A] px-4 py-2 text-sm text-white">
           A new version is ready
-          <button onClick={() => window.location.reload()} className="rounded-lg bg-white px-3 py-1.5 font-medium text-[#0B1F3A]">Update</button>
+          <HapticButton onClick={() => window.location.reload()} className="rounded-lg bg-white px-3 py-1.5 font-medium text-[#0B1F3A]">Update</HapticButton>
         </div>
       )}
       {!online && (
@@ -121,7 +122,7 @@ function MainApp() {
             {!user && view === 'shelf' && (
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
                 <h1 className="font-serif text-3xl font-semibold text-[#1c1610]">Track the Likkutei Sichos you've learned</h1>
-                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes. <a href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</a></p>
+                <p className="text-[#4a3f30] mt-2">Mark off each sicha you learn and see your progress across all 39 volumes. <HapticLink href="/how-it-works" className="font-medium text-[#0B1F3A] underline">How it works</HapticLink></p>
               </div>
             )}
             {showImport && user && (

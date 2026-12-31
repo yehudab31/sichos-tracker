@@ -3,7 +3,7 @@ import { useState } from 'react';
 const canVibrate = () => typeof navigator.vibrate === 'function';
 
 // Safari has no vibration API, but it ticks when a finger flips a native switch.
-const needsSwitch = () =>
+export const needsSwitch = () =>
   !canVibrate() && 'switch' in HTMLInputElement.prototype && window.matchMedia('(pointer: coarse)').matches;
 
 /** Short buzz on phones that support vibration (Android). */

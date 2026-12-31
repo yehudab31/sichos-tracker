@@ -377,7 +377,7 @@
   background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.sicha-card:has(> [data-press='card'][data-pressed]) {
+.sicha-card:has([data-press='card'][data-pressed]) {
   transform: scale(0.975);
   border-color: #b9c0cc;
   box-shadow: none;
@@ -385,7 +385,7 @@
 
 .sicha-button[data-pressed],
 .sicha-icon[data-pressed],
-.sicha-card:has(> [data-press='card'][data-pressed]) {
+.sicha-card:has([data-press='card'][data-pressed]) {
   transition-duration: 0.07s;
 }
 

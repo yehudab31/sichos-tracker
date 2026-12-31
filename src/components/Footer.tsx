@@ -1,4 +1,5 @@
 import logo from '../assets/logo.png';
+import { HapticButton, HapticLink } from './Haptic';
 
 export default function Footer({ onInstall }: { onInstall?: () => void }) {
   return (
@@ -19,9 +20,9 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
           </div>
 
           <div className="text-xs text-white/40 text-center sm:text-right">
-            <a href="/how-it-works" className="inline-block mb-1 text-white/80 hover:text-white underline">How it works</a>
+            <HapticLink href="/how-it-works" outer="inline-block mb-1" className="text-white/80 hover:text-white underline">How it works</HapticLink>
             {onInstall && (
-              <button onClick={onInstall} className="ml-4 mb-1 text-white/80 hover:text-white underline">Use as app</button>
+              <HapticButton onClick={onInstall} outer="ml-4 mb-1" className="text-white/80 hover:text-white underline">Use as app</HapticButton>
             )}
             <p>Likkutei Sichos — 39 volumes</p>
             <p className="mt-0.5">© {new Date().getFullYear()} My Sichos Tracker</p>
