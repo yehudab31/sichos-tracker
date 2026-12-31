@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { Download, Share, X } from 'lucide-react';
+import { getDocument, GlobalWorkerOptions, type PDFDocumentLoadingTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { isApplePhone } from '../lib/install';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -9,10 +10,32 @@ GlobalWorkerOptions.workerSrc = workerUrl;
 // Wide enough to stay sharp when zoomed in on a phone
 const PAGE_WIDTH = 1400;
 
+/** e.g. "לקוטי שיחות בראשית ח״ג ע׳ 747.pdf"; file names can't hold quote marks */
+function fileName(title: string) {
+  const name = title.replace(/"/g, '״').replace(/'/g, '׳').replace(/ · /g, ' ').replace(/[\\/:*?<>|]/g, '-');
+  return `לקוטי שיחות ${name}.pdf`;
+}
+
+// iPhones save through the share window ("Save to Files"); elsewhere it downloads
+function saveFile(file: File) {
+  if (isApplePhone && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(() => { /* closed without saving */ });
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+const SaveIcon = isApplePhone ? Share : Download;
+
 // The installed app has no browser bar, so a PDF opened directly would leave no way back
 export default function PdfViewer({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
   const [pages, setPages] = useState<string[]>([]);
   const [status, setStatus] = useState<'loading' | 'done' | 'failed'>('loading');
+  const [file, setFile] = useState<File | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -34,8 +57,14 @@ export default function PdfViewer({ url, title, onClose }: { url: string; title:
   useEffect(() => {
     let stopped = false;
     const made: string[] = [];
-    const task = getDocument({ url });
+    let task: PDFDocumentLoadingTask | undefined;
     (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`PDF: ${response.status}`);
+      const data = await response.arrayBuffer();
+      if (stopped) return;
+      setFile(new File([data], fileName(title), { type: 'application/pdf' }));
+      task = getDocument({ data: data.slice(0) });
       const doc = await task.promise;
       for (let n = 1; n <= doc.numPages && !stopped; n++) {
         const page = await doc.getPage(n);
@@ -54,10 +83,10 @@ export default function PdfViewer({ url, title, onClose }: { url: string; title:
     })().catch(() => { if (!stopped) setStatus('failed'); });
     return () => {
       stopped = true;
-      task.destroy();
+      task?.destroy();
       made.forEach((src) => URL.revokeObjectURL(src));
     };
-  }, [url]);
+  }, [url, title]);
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[70] flex flex-col bg-[#eee8de]">
@@ -68,7 +97,10 @@ export default function PdfViewer({ url, title, onClose }: { url: string; title:
         <button ref={closeRef} onClick={() => history.back()} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed]">
           <X size={18} /> Close
         </button>
-        <span dir="rtl" className="truncate font-serif text-sm font-semibold text-[#1c1610]">{title}</span>
+        <span dir="rtl" className="min-w-0 flex-1 truncate text-center font-hebrew text-base font-semibold text-[#1c1610]">{title}</span>
+        <button onClick={() => file && saveFile(file)} disabled={!file} className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#0B1F3A] hover:bg-[#f7f3ed] disabled:opacity-40">
+          <SaveIcon size={18} /> Save
+        </button>
       </div>
       <div className="flex-1 overflow-auto p-2">
         {pages.map((src, i) => (

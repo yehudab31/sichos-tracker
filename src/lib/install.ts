@@ -11,7 +11,7 @@ export type InstallWay = 'prompt' | 'iphone' | 'android' | 'mac' | null;
 
 const ua = navigator.userAgent;
 // iPads report themselves as Macs, but Macs have no touch screen
-const isApplePhone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+export const isApplePhone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const isMacSafari = /Macintosh/.test(ua) && /Version\/.*Safari/.test(ua) && !isApplePhone;
 
 export function runsAsApp() {

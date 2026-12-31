@@ -66,7 +66,7 @@ export default function StarsPanel({
           {groups.map(({ vol, sichosList }) => (
             <div key={vol.id} className="bg-white rounded-2xl border border-[#ddd4c0] shadow-sm overflow-hidden">
               <div className="bg-[#f7f3ed] px-6 py-3 border-b border-[#ddd4c0]">
-                <span className="text-xs font-semibold text-[#0B1F3A] font-serif" dir="rtl">
+                <span className="text-xs font-semibold text-[#0B1F3A] font-hebrew" dir="rtl">
                   חלק {HEB_NUMS[vol.id] ?? vol.id}
                 </span>
                 <span className="text-xs text-[#4a3f30]/60 ml-2">

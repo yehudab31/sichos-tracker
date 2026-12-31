@@ -124,16 +124,16 @@ function spineSize(text: string): string {
 
 function SpineContent({ book }: { book: Book }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 1px' }}>
+    <div className="font-hebrew absolute inset-0 flex flex-col items-center justify-between" style={{ padding: '8px 1px' }}>
       <SpineLine />
       <div className="flex flex-1 items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" style={{ fontSize: 7, fontFamily: 'serif', textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
+        <span dir="rtl" style={{ fontSize: 7, textAlign: 'center', lineHeight: 1.45, letterSpacing: '0.07em', padding: '0 2px' }}>
           לקוטי שיחות
         </span>
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" className={`${spineSize(book.spine.join(' '))} lg:text-[13px]`} style={{ fontWeight: '700', fontFamily: 'serif', textAlign: 'center', lineHeight: 1.2 }}>
+        <span dir="rtl" className={`${spineSize(book.spine.join(' '))} lg:text-[13px]`} style={{ fontWeight: '700', textAlign: 'center', lineHeight: 1.2 }}>
           {book.spine.map((name) => (
             <span key={name} className="block">
               {name.split(' ').map((word, i) => (
@@ -145,7 +145,7 @@ function SpineContent({ book }: { book: Book }) {
       </div>
       <SpineLine />
       <div className="flex flex-[1.2] items-center justify-center overflow-hidden" style={{ minHeight: 0 }}>
-        <span dir="rtl" className={`text-[min(7.5px,2vw)] ${book.isParsha ? 'lg:text-[10px]' : ''}`} style={{ fontFamily: 'serif', textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
+        <span dir="rtl" className={`text-[min(7.5px,2vw)] ${book.isParsha ? 'lg:text-[10px]' : ''}`} style={{ textAlign: 'center', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
           {book.details.join('\n')}
         </span>
       </div>
@@ -240,8 +240,8 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
       <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#ddd4c0]">
           <div dir="rtl">
-            <h2 className="text-lg font-semibold text-[#1c1610] font-serif">{book.name}</h2>
-            {book.isParsha && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-serif">{book.details.join(' · ')}</p>}
+            <h2 className="text-lg font-semibold text-[#1c1610] font-hebrew">{book.name}</h2>
+            {book.isParsha && book.details.length > 0 && <p className="text-sm text-[#4a3f30] font-hebrew">{book.details.join(' · ')}</p>}
             <p dir="ltr" className="text-xs text-[#4a3f30] mt-0.5 text-right">{done} / {total} pages · {percent}% complete</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-[#4a3f30] hover:bg-[#f7f3ed] transition-colors">
@@ -380,7 +380,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
 
       <div className="bg-white rounded-2xl border border-[#ddd4c0] shadow-sm overflow-hidden">
         <div dir="rtl" className="bg-[#f7f3ed] px-4 sm:px-6 py-2.5 border-b border-[#ddd4c0] flex items-center justify-between gap-3">
-          <span className="text-xs text-[#4a3f30] font-medium">
+          <span className="font-hebrew text-sm text-[#4a3f30] font-medium">
             לקוטי שיחות — {view === 'chalakim' ? `${volumes.length} חלקים` : `${books.length} ספרים`}
           </span>
           <div role="group" aria-label="Arrange the bookshelf by" className="flex flex-shrink-0 rounded-lg border border-[#ddd4c0] bg-white p-0.5">
@@ -390,7 +390,7 @@ export default function Bookshelf({ volumes, learned, favorites, bookmarks, onTo
                   onClick={() => changeView(id)}
                   aria-pressed={view === id}
                   aria-label={english}
-                  className={`rounded-md px-3.5 py-1.5 font-serif text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 ${
+                  className={`rounded-md px-3.5 py-1.5 font-hebrew text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]/40 ${
                     view === id ? 'bg-[#0B1F3A] text-white' : 'text-[#4a3f30] hover:text-[#0B1F3A]'
                   }`}
                 >

@@ -90,13 +90,13 @@ export default function SichaRow({
 
       {/* Title + pageRef */}
       <button onClick={handleToggle} tabIndex={-1} className="flex-1 min-w-0 text-right mr-1.5" dir="rtl">
-        <div className={`text-sm font-semibold font-serif truncate transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
+        <div className={`text-sm font-semibold font-hebrew truncate transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
           {sicha.title}
         </div>
         {(sicha.pageRef || volLabel) && (
           <div className="flex items-center gap-1.5 mt-0.5">
-            {sicha.pageRef && <span className="text-xs text-[#4a3f30]/60">{sicha.pageRef}</span>}
-            {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-serif">{volLabel}</span>}
+            {sicha.pageRef && <span className="font-hebrew text-xs text-[#4a3f30]/60">{sicha.pageRef}</span>}
+            {volLabel && <span className="text-[10px] bg-[#f0ebe3] text-[#4a3f30] px-1.5 py-0.5 rounded font-hebrew">{volLabel}</span>}
           </div>
         )}
       </button>
@@ -146,7 +146,7 @@ export default function SichaRow({
 
       {showPdf && (
         <Suspense fallback={null}>
-          <PdfViewer url={pdfUrl(sicha)} title={`${sicha.title} · ${sicha.pageRef}`} onClose={() => setShowPdf(false)} />
+          <PdfViewer url={pdfUrl(sicha)} title={[sicha.title, sicha.pageRef].filter(Boolean).join(' · ')} onClose={() => setShowPdf(false)} />
         </Suspense>
       )}
     </div>

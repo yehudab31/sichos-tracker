@@ -64,7 +64,7 @@ export default function ShareView({ userId }: Props) {
             {/* Summary */}
             <div className="mb-10 text-center">
               <h1 className="font-serif text-3xl font-semibold text-[#1c1610] mb-2">
-                לקוטי שיחות — Shared Progress
+                <span className="font-hebrew">לקוטי שיחות</span> — Shared Progress
               </h1>
               <p className="text-[#4a3f30]">
                 {learnedCount} sichos · {learnedPages.toLocaleString()} pages · {overallPct}% complete
@@ -93,7 +93,7 @@ export default function ShareView({ userId }: Props) {
                         </div>
                         <div style={{ width: 48, height: 6, background: '#0B1F3A', opacity: pct === 100 ? 1 : 0.25 }} className="rounded-b-sm" />
                         <div className="mt-1.5 w-12 flex items-center justify-center">
-                          <span className="text-[11px] font-semibold select-none font-serif text-center" style={{ color: '#0B1F3A', direction: 'rtl' }}>
+                          <span className="text-[11px] font-semibold select-none font-hebrew text-center" style={{ color: '#0B1F3A', direction: 'rtl' }}>
                             {vol.hebrewLabel}
                           </span>
                         </div>

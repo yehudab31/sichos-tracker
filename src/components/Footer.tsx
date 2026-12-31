@@ -11,7 +11,7 @@ export default function Footer({ onInstall }: { onInstall?: () => void }) {
           </div>
 
           <div
-            className="font-serif text-xl text-[#d4a843] tracking-wide"
+            className="font-hebrew text-xl text-[#d4a843] tracking-wide"
             dir="rtl"
             lang="he"
           >
