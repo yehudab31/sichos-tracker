@@ -13,7 +13,9 @@ function serviceWorker(): Plugin {
     // the build, and a single missing file would stop the offline copy from saving
     writeBundle({ dir = 'dist' }) {
       const source = readFileSync('src/sw.js', 'utf8');
-      const assets = readdirSync(join(dir, 'assets')).map((file) => `/assets/${file}`).sort();
+      const assets = readdirSync(join(dir, 'assets'))
+        .filter((file) => !/^pdf/i.test(file)) // the PDF viewer is large, so it's saved only once used
+        .map((file) => `/assets/${file}`).sort();
       const version = createHash('sha256').update(source + assets.join()).digest('hex').slice(0, 10);
       writeFileSync(
         join(dir, 'sw.js'),

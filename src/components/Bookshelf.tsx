@@ -1,6 +1,6 @@
 import { Fragment, useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { X, Search } from 'lucide-react';
-import SichaRow, { DachIcon } from './SichaRow';
+import SichaRow from './SichaRow';
 import HapticTap, { vibrate } from './HapticTap';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { BOOKS, HEB_NUMS, pageProgress, type Book, type ShelfView } from '../lib/books';
@@ -267,8 +267,7 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
         </div>
         <div className="px-6 py-4 border-t border-[#ddd4c0] bg-[#f7f3ed]">
           <p className="text-xs text-[#4a3f30]/70 text-center">
-            <span className="inline-block align-middle mr-1"><DachIcon size={12} /></span>
-            Learn the sicha on dach.dev (opens in a new tab)
+            Dach.dev: summary · PDF: the original · English: full translation
           </p>
         </div>
       </div>
