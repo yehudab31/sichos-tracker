@@ -267,7 +267,7 @@ function SichaDrawer({ book, learned, favorites, bookmarks, onToggle, onToggleFa
         </div>
         <div className="px-6 py-4 border-t border-[#ddd4c0] bg-[#f7f3ed]">
           <p className="text-xs text-[#4a3f30]/70 text-center">
-            Dach.dev: summary · PDF: the original · English: full translation
+            Dach: summary on dach.dev · PDF: the original · English: full translation
           </p>
         </div>
       </div>

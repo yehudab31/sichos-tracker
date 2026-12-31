@@ -33,8 +33,8 @@ interface Props {
   onToggleBookmark: (id: string) => void;
 }
 
-const ACTION = 'h-8 rounded-lg flex items-center justify-center transition-colors';
-const LINK = 'h-8 px-2.5 rounded-lg inline-flex items-center gap-1.5 border border-[#ddd4c0] bg-white text-xs font-medium text-[#0B1F3A] hover:bg-[#f7f3ed] hover:border-[#b8ab93] transition-colors';
+const ACTION = 'h-10 w-6 min-[360px]:w-7 rounded-lg flex items-center justify-center transition-colors';
+const LINK = 'h-11 w-10 min-[360px]:w-[43px] rounded-xl flex flex-col items-center justify-center gap-1 border border-[#ddd4c0] bg-white text-[9.5px] leading-none font-medium text-[#0B1F3A] shadow-sm hover:bg-[#f7f3ed] hover:border-[#b8ab93] active:bg-[#efe8dc] transition-colors';
 
 export default function SichaRow({
   sicha, volId, volLabel, isLearned, isFav, isBook, onToggle, onToggleFavorite, onToggleBookmark,
@@ -64,12 +64,11 @@ export default function SichaRow({
   return (
     <div
       dir="rtl"
-      className={`relative isolate px-4 py-3 border-b border-[#f0ebe3] last:border-b-0 transition-colors ${isLearned ? '' : 'hover:bg-[#f7f3ed]'}`}
+      className={`relative isolate flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-[#f0ebe3] last:border-b-0 transition-colors ${isLearned ? '' : 'hover:bg-[#f7f3ed]'}`}
     >
       {/* Navy shading that spreads across the line from the checkbox */}
       <div ref={fillRef} className={`learned-fill ${isLearned ? 'is-learned' : ''}`} aria-hidden="true" />
 
-      <div className="flex items-center gap-1.5">
       <div className="relative flex flex-1 min-w-0 items-center gap-1.5">
       <button
         onClick={handleToggle}
@@ -90,8 +89,13 @@ export default function SichaRow({
 
       {/* Title + pageRef */}
       <button onClick={handleToggle} tabIndex={-1} className="flex-1 min-w-0 text-right mr-1.5" dir="rtl">
-        <div className={`text-sm font-semibold font-hebrew truncate transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
-          {sicha.title}
+        <div className="leading-tight">
+          <span className={`text-base font-semibold font-hebrew transition-colors duration-500 ${isLearned ? 'text-[#0B1F3A]' : 'text-[#1c1610]'}`}>
+            {sicha.title}
+          </span>{' '}
+          <bdi dir="ltr" className="whitespace-nowrap text-[11px] text-[#a39a8c]">
+            {sicha.pageCount} {sicha.pageCount === 1 ? 'page' : 'pages'}
+          </bdi>
         </div>
         {(sicha.pageRef || volLabel) && (
           <div className="flex items-center gap-1.5 mt-0.5">
@@ -104,44 +108,39 @@ export default function SichaRow({
       <HapticTap onTap={handleToggle} />
       </div>
 
-      {/* pp */}
-      <div className="flex-shrink-0" dir="ltr">
-        <span className="text-xs font-medium text-[#4a3f30]">{sicha.pageCount}</span>
-        <span className="text-[10px] text-[#4a3f30]/60 ml-0.5">pp</span>
-      </div>
-
-      <Tooltip label={favLabel}>
-        <button onClick={() => onToggleFavorite(sicha.id)} aria-label={favLabel} className={`${ACTION} w-8 hover:bg-[#fff8e1]`}>
-          <Star size={15} className={isFav ? 'text-amber-400' : 'text-[#b8ab93]'} fill={isFav ? '#fbbf24' : 'none'} />
-        </button>
-      </Tooltip>
-
-      <Tooltip label={bookLabel}>
-        <button onClick={() => onToggleBookmark(sicha.id)} aria-label={bookLabel} className={`${ACTION} w-8 hover:bg-[#e8f4ff]`}>
-          <Bookmark size={15} className={isBook ? 'text-blue-400' : 'text-[#b8ab93]'} fill={isBook ? '#60a5fa' : 'none'} />
-        </button>
-      </Tooltip>
-
-      </div>
-
-      <div dir="ltr" className="mt-2 flex justify-end gap-1.5 pr-9">
+      <div dir="ltr" className="flex flex-shrink-0 items-center gap-1">
         <Tooltip label="Summary on dach.dev">
           <a href={dachUrl(sicha, volId)} target="_blank" rel="noopener noreferrer" aria-label="Dach.dev: summary (opens in a new tab)" className={LINK}>
-            <BookOpen size={13} aria-hidden="true" /> Dach.dev
+            <BookOpen size={16} aria-hidden="true" /> Dach
           </a>
         </Tooltip>
         <Tooltip label="The original sicha">
           <a href={pdfUrl(sicha)} onClick={openPdf} target="_blank" rel="noopener noreferrer" aria-label="PDF: the original" className={LINK}>
-            <FileText size={13} aria-hidden="true" /> PDF
+            <FileText size={16} aria-hidden="true" /> PDF
           </a>
         </Tooltip>
-        {english && (
+        {english ? (
           <Tooltip label="Full English translation">
             <a href={english} target="_blank" rel="noopener noreferrer" aria-label="English: full translation (opens in a new tab)" className={LINK}>
-              <Languages size={13} aria-hidden="true" /> English
+              <Languages size={16} aria-hidden="true" /> English
             </a>
           </Tooltip>
+        ) : (
+          <span aria-hidden="true" className={`${LINK} invisible`} /> // keeps the buttons lined up
         )}
+
+        <div className="flex">
+          <Tooltip label={favLabel}>
+            <button onClick={() => onToggleFavorite(sicha.id)} aria-label={favLabel} className={`${ACTION} hover:bg-[#fff8e1]`}>
+              <Star size={17} className={isFav ? 'text-amber-400' : 'text-[#b8ab93]'} fill={isFav ? '#fbbf24' : 'none'} />
+            </button>
+          </Tooltip>
+          <Tooltip label={bookLabel}>
+            <button onClick={() => onToggleBookmark(sicha.id)} aria-label={bookLabel} className={`${ACTION} hover:bg-[#e8f4ff]`}>
+              <Bookmark size={17} className={isBook ? 'text-blue-400' : 'text-[#b8ab93]'} fill={isBook ? '#60a5fa' : 'none'} />
+            </button>
+          </Tooltip>
+        </div>
       </div>
 
       {showPdf && (
